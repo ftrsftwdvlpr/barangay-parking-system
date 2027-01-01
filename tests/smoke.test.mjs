@@ -138,6 +138,14 @@ test('flat solid 3-color styling: zero CSS gradients or faded tint variables', (
   assert.equal(css.includes('--red-tint'), false, 'No translucent tint variables allowed');
 });
 
+test('receipts specify Transportation and Vehicle Type instead of generic Vehicle Class, and status badge has spacing', () => {
+  const appJs = readProjectFile('app.js');
+  const css = readProjectFile('styles.css');
+  assert.equal(appJs.includes("'Vehicle Class'"), false, 'Receipts should not use generic Vehicle Class label');
+  assert.ok(appJs.includes("'Transportation'") && appJs.includes("'Vehicle Type'"));
+  assert.ok(css.includes('.status-badge + .cell-secondary'), 'Missing vertical spacing between status badge and date');
+});
+
 test('engine.js and app.js pass Node syntax checks', () => {
   for (const script of ['engine.js', 'app.js']) {
     execFileSync(process.execPath, ['--check', path.join(ROOT, script)], { stdio: 'pipe' });

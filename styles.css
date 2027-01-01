@@ -1172,6 +1172,10 @@ select:disabled {
   display: block;
 }
 
+.status-badge + .cell-secondary {
+  margin-top: 8px;
+}
+
 .empty-cell {
   text-align: center;
   padding: var(--space-xl) var(--space-md);

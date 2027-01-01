@@ -47,6 +47,37 @@
     }
   };
 
+  const TRANSPORT_SUBTYPES = {
+    motorcycle: [
+      { id: 'motorcycle-scooter', transportKind: 'Motorcycle', vehicleSubtype: 'Scooter' },
+      { id: 'motorcycle-maxi-scooter', transportKind: 'Motorcycle', vehicleSubtype: 'Maxi Scooter' },
+      { id: 'motorcycle-underbone', transportKind: 'Motorcycle', vehicleSubtype: 'Underbone' },
+      { id: 'motorcycle-standard', transportKind: 'Motorcycle', vehicleSubtype: 'Standard Bike' },
+      { id: 'motorcycle-bigbike', transportKind: 'Motorcycle', vehicleSubtype: 'Big Bike' }
+    ],
+    tricycle: [
+      { id: 'tricycle-toda', transportKind: 'Tricycle', vehicleSubtype: 'TODA Tricycle' },
+      { id: 'tricycle-tuktuk', transportKind: 'Tricycle', vehicleSubtype: '3-Wheel Auto-Rickshaw' },
+      { id: 'ebike-3wheel', transportKind: 'E-Bike', vehicleSubtype: '3-Wheel E-Trike' },
+      { id: 'ebike-2wheel', transportKind: 'E-Bike', vehicleSubtype: '2-Wheel E-Bike' }
+    ],
+    car: [
+      { id: 'car-sedan', transportKind: 'Car', vehicleSubtype: 'Sedan' },
+      { id: 'car-hatchback', transportKind: 'Car', vehicleSubtype: 'Hatchback' },
+      { id: 'suv-midsize', transportKind: 'SUV', vehicleSubtype: 'Midsize SUV' },
+      { id: 'mpv-7seater', transportKind: 'MPV', vehicleSubtype: '7-Seater MPV' },
+      { id: 'van-passenger', transportKind: 'Van', vehicleSubtype: 'Passenger Van' },
+      { id: 'pickup-truck', transportKind: 'Pickup', vehicleSubtype: 'Pickup Truck' }
+    ]
+  };
+
+  function getDefaultTransportSpec(vehicleType) {
+    const list = TRANSPORT_SUBTYPES[vehicleType];
+    if (list && list.length > 0) {
+      return { transportKind: list[0].transportKind, vehicleSubtype: list[0].vehicleSubtype };
+    }
+    return { transportKind: 'Vehicle', vehicleSubtype: 'Standard' };
+  }
   const VIOLATION_PRESETS = [
     {
       id: 'tight-street',
@@ -280,6 +311,15 @@
     const next = ensureRollingCollections(state, timestamp);
     const plate = normalizePlate(input && input.plate);
     const vehicleType = input && input.vehicleType;
+    const defaultTransport = getDefaultTransportSpec(vehicleType);
+    const transportKind =
+      typeof (input && input.transportKind) === 'string' && input.transportKind.trim()
+        ? input.transportKind.trim().slice(0, 40)
+        : defaultTransport.transportKind;
+    const vehicleSubtype =
+      typeof (input && input.vehicleSubtype) === 'string' && input.vehicleSubtype.trim()
+        ? input.vehicleSubtype.trim().slice(0, 50)
+        : defaultTransport.vehicleSubtype;
     const vehicleModel =
       typeof (input && input.vehicleModel) === 'string' && input.vehicleModel.trim()
         ? input.vehicleModel.trim().slice(0, 60)
@@ -369,6 +409,8 @@
     const vehicle = {
       plate,
       vehicleType,
+      transportKind,
+      vehicleSubtype,
       vehicleModel,
       vehicleColor,
       slotId: chosenSlot,
@@ -439,10 +481,13 @@
     next.activeVehicles.splice(idx, 1);
 
     const ticketNumber = `PK-${getDateKey(timestamp).replace(/-/g, '')}-${String((next.completedTickets || []).length + 101).padStart(3, '0')}`;
+    const ticketDefaults = getDefaultTransportSpec(vehicle.vehicleType);
     const ticket = {
       id: ticketNumber,
       plate: vehicle.plate,
       vehicleType: vehicle.vehicleType,
+      transportKind: vehicle.transportKind || ticketDefaults.transportKind,
+      vehicleSubtype: vehicle.vehicleSubtype || ticketDefaults.vehicleSubtype,
       vehicleModel: vehicle.vehicleModel || 'Unspecified Model',
       vehicleColor: vehicle.vehicleColor || 'Unspecified Color',
       slotId: vehicle.slotId,
@@ -478,6 +523,15 @@
     const next = ensureRollingCollections(state, timestamp);
     const plate = normalizePlate(input && input.plate);
     const vehicleType = input && input.vehicleType;
+    const defaultVioTransport = getDefaultTransportSpec(vehicleType);
+    const transportKind =
+      typeof (input && input.transportKind) === 'string' && input.transportKind.trim()
+        ? input.transportKind.trim().slice(0, 40)
+        : defaultVioTransport.transportKind;
+    const vehicleSubtype =
+      typeof (input && input.vehicleSubtype) === 'string' && input.vehicleSubtype.trim()
+        ? input.vehicleSubtype.trim().slice(0, 50)
+        : defaultVioTransport.vehicleSubtype;
     const vehicleModel =
       typeof (input && input.vehicleModel) === 'string' && input.vehicleModel.trim()
         ? input.vehicleModel.trim().slice(0, 60)
@@ -533,6 +587,8 @@
       id,
       plate,
       vehicleType,
+      transportKind,
+      vehicleSubtype,
       vehicleModel,
       vehicleColor,
       location,
@@ -873,24 +929,33 @@
     }
 
     const seedLookup = {
-      'MC-4821': { vehicleModel: 'Honda Click 125i', vehicleColor: 'Matte Black' },
-      'MC-7719': { vehicleModel: 'Yamaha NMAX', vehicleColor: 'Blue' },
-      'MC-3304': { vehicleModel: 'Suzuki Raider 150', vehicleColor: 'Red' },
-      'TRI-210': { vehicleModel: 'Honda TMX 125', vehicleColor: 'Silver' },
-      'TRI-418': { vehicleModel: 'Bajaj RE', vehicleColor: 'Blue' },
-      'NAA-4521': { vehicleModel: 'Toyota Vios', vehicleColor: 'White' },
-      'DAG-8832': { vehicleModel: 'Mitsubishi Xpander', vehicleColor: 'Gray' },
-      'NBC-2910': { vehicleModel: 'Toyota Innova', vehicleColor: 'Silver' },
-      'TRI-109': { vehicleModel: 'Kawasaki Barako', vehicleColor: 'Black' },
-      'MC-9120': { vehicleModel: 'Yamaha Mio i 125', vehicleColor: 'White' },
-      'CAE-6140': { vehicleModel: 'Honda Civic', vehicleColor: 'Black' },
-      'XTR-7741': { vehicleModel: 'Mitsubishi Mirage', vehicleColor: 'Red' },
-      'MC-6012': { vehicleModel: 'Honda Beat', vehicleColor: 'White' },
-      'NDG-3105': { vehicleModel: 'Toyota Fortuner', vehicleColor: 'Silver' }
+      'MC-4821': { transportKind: 'Motorcycle', vehicleSubtype: 'Scooter', vehicleModel: 'Honda Click 125i', vehicleColor: 'Matte Black' },
+      'MC-7719': { transportKind: 'Motorcycle', vehicleSubtype: 'Maxi Scooter', vehicleModel: 'Yamaha NMAX', vehicleColor: 'Blue' },
+      'MC-3304': { transportKind: 'Motorcycle', vehicleSubtype: 'Underbone', vehicleModel: 'Suzuki Raider 150', vehicleColor: 'Red' },
+      'TRI-210': { transportKind: 'Tricycle', vehicleSubtype: 'TODA Tricycle', vehicleModel: 'Honda TMX 125', vehicleColor: 'Silver' },
+      'TRI-418': { transportKind: 'Tricycle', vehicleSubtype: '3-Wheel Auto-Rickshaw', vehicleModel: 'Bajaj RE', vehicleColor: 'Blue' },
+      'NAA-4521': { transportKind: 'Car', vehicleSubtype: 'Sedan', vehicleModel: 'Toyota Vios', vehicleColor: 'White' },
+      'DAG-8832': { transportKind: 'MPV', vehicleSubtype: '7-Seater MPV', vehicleModel: 'Mitsubishi Xpander', vehicleColor: 'Gray' },
+      'NBC-2910': { transportKind: 'MPV', vehicleSubtype: '7-Seater MPV', vehicleModel: 'Toyota Innova', vehicleColor: 'Silver' },
+      'TRI-109': { transportKind: 'Tricycle', vehicleSubtype: 'TODA Tricycle', vehicleModel: 'Kawasaki Barako', vehicleColor: 'Black' },
+      'MC-9120': { transportKind: 'Motorcycle', vehicleSubtype: 'Scooter', vehicleModel: 'Yamaha Mio i 125', vehicleColor: 'White' },
+      'CAE-6140': { transportKind: 'Car', vehicleSubtype: 'Sedan', vehicleModel: 'Honda Civic', vehicleColor: 'Black' },
+      'XTR-7741': { transportKind: 'Car', vehicleSubtype: 'Hatchback', vehicleModel: 'Mitsubishi Mirage', vehicleColor: 'Red' },
+      'MC-6012': { transportKind: 'Motorcycle', vehicleSubtype: 'Scooter', vehicleModel: 'Honda Beat', vehicleColor: 'White' },
+      'NDG-3105': { transportKind: 'SUV', vehicleSubtype: 'Midsize SUV', vehicleModel: 'Toyota Fortuner', vehicleColor: 'Silver' }
     };
 
     function withVehicleSpec(item) {
       const fallback = seedLookup[normalizePlate(item.plate)] || {};
+      const defaultT = getDefaultTransportSpec(item.vehicleType);
+      const transportKind =
+        typeof item.transportKind === 'string' && item.transportKind.trim()
+          ? item.transportKind.trim().slice(0, 40)
+          : fallback.transportKind || defaultT.transportKind;
+      const vehicleSubtype =
+        typeof item.vehicleSubtype === 'string' && item.vehicleSubtype.trim()
+          ? item.vehicleSubtype.trim().slice(0, 50)
+          : fallback.vehicleSubtype || defaultT.vehicleSubtype;
       const model =
         typeof item.vehicleModel === 'string' && item.vehicleModel.trim()
           ? item.vehicleModel.trim().slice(0, 60)
@@ -899,7 +964,7 @@
         typeof item.vehicleColor === 'string' && item.vehicleColor.trim()
           ? item.vehicleColor.trim().slice(0, 32)
           : fallback.vehicleColor || 'Unspecified Color';
-      return { ...item, vehicleModel: model, vehicleColor: color };
+      return { ...item, transportKind, vehicleSubtype, vehicleModel: model, vehicleColor: color };
     }
 
     const sanitized = ensureRollingCollections(
@@ -1079,6 +1144,8 @@
         {
           plate: 'MC-4821',
           vehicleType: 'motorcycle',
+          transportKind: 'Motorcycle',
+          vehicleSubtype: 'Scooter',
           vehicleModel: 'Honda Click 125i',
           vehicleColor: 'Matte Black',
           slotId: 'M01',
@@ -1091,6 +1158,8 @@
         {
           plate: 'MC-7719',
           vehicleType: 'motorcycle',
+          transportKind: 'Motorcycle',
+          vehicleSubtype: 'Maxi Scooter',
           vehicleModel: 'Yamaha NMAX',
           vehicleColor: 'Blue',
           slotId: 'M02',
@@ -1103,6 +1172,8 @@
         {
           plate: 'MC-3304',
           vehicleType: 'motorcycle',
+          transportKind: 'Motorcycle',
+          vehicleSubtype: 'Underbone',
           vehicleModel: 'Suzuki Raider 150',
           vehicleColor: 'Red',
           slotId: 'M03',
@@ -1115,6 +1186,8 @@
         {
           plate: 'TRI-210',
           vehicleType: 'tricycle',
+          transportKind: 'Tricycle',
+          vehicleSubtype: 'TODA Tricycle',
           vehicleModel: 'Honda TMX 125',
           vehicleColor: 'Silver',
           slotId: 'T01',
@@ -1127,6 +1200,8 @@
         {
           plate: 'TRI-418',
           vehicleType: 'tricycle',
+          transportKind: 'Tricycle',
+          vehicleSubtype: '3-Wheel Auto-Rickshaw',
           vehicleModel: 'Bajaj RE',
           vehicleColor: 'Blue',
           slotId: 'T02',
@@ -1139,6 +1214,8 @@
         {
           plate: 'NAA-4521',
           vehicleType: 'car',
+          transportKind: 'Car',
+          vehicleSubtype: 'Sedan',
           vehicleModel: 'Toyota Vios',
           vehicleColor: 'White',
           slotId: 'C01',
@@ -1151,6 +1228,8 @@
         {
           plate: 'DAG-8832',
           vehicleType: 'car',
+          transportKind: 'MPV',
+          vehicleSubtype: '7-Seater MPV',
           vehicleModel: 'Mitsubishi Xpander',
           vehicleColor: 'Gray',
           slotId: 'C02',
@@ -1166,6 +1245,8 @@
           id: `PK-${compactDate}-104`,
           plate: 'NBC-2910',
           vehicleType: 'car',
+          transportKind: 'MPV',
+          vehicleSubtype: '7-Seater MPV',
           vehicleModel: 'Toyota Innova',
           vehicleColor: 'Silver',
           slotId: 'C03',
@@ -1182,6 +1263,8 @@
           id: `PK-${compactDate}-103`,
           plate: 'TRI-109',
           vehicleType: 'tricycle',
+          transportKind: 'Tricycle',
+          vehicleSubtype: 'TODA Tricycle',
           vehicleModel: 'Kawasaki Barako',
           vehicleColor: 'Black',
           slotId: 'T03',
@@ -1198,6 +1281,8 @@
           id: `PK-${compactDate}-102`,
           plate: 'MC-9120',
           vehicleType: 'motorcycle',
+          transportKind: 'Motorcycle',
+          vehicleSubtype: 'Scooter',
           vehicleModel: 'Yamaha Mio i 125',
           vehicleColor: 'White',
           slotId: 'M04',
@@ -1214,6 +1299,8 @@
           id: `PK-${compactDate}-101`,
           plate: 'CAE-6140',
           vehicleType: 'car',
+          transportKind: 'Car',
+          vehicleSubtype: 'Sedan',
           vehicleModel: 'Honda Civic',
           vehicleColor: 'Black',
           slotId: 'C04',
@@ -1232,6 +1319,8 @@
           id: `VIO-${compactDate}-203`,
           plate: 'XTR-7741',
           vehicleType: 'car',
+          transportKind: 'Car',
+          vehicleSubtype: 'Hatchback',
           vehicleModel: 'Mitsubishi Mirage',
           vehicleColor: 'Red',
           location: 'Mabini St. Corner Purok 2',
@@ -1249,6 +1338,8 @@
           id: `VIO-${compactDate}-202`,
           plate: 'MC-6012',
           vehicleType: 'motorcycle',
+          transportKind: 'Motorcycle',
+          vehicleSubtype: 'Scooter',
           vehicleModel: 'Honda Beat',
           vehicleColor: 'White',
           location: 'Sampaguita Alley, Purok 4',
@@ -1266,6 +1357,8 @@
           id: `VIO-${compactDate}-201`,
           plate: 'NDG-3105',
           vehicleType: 'car',
+          transportKind: 'SUV',
+          vehicleSubtype: 'Midsize SUV',
           vehicleModel: 'Toyota Fortuner',
           vehicleColor: 'Silver',
           location: 'Rizal St. Fire Hydrant Zone',
@@ -1318,7 +1411,9 @@
     STORAGE_KEY,
     VEHICLE_TYPES,
     DEFAULT_ZONES,
+    TRANSPORT_SUBTYPES,
     VIOLATION_PRESETS,
+    getDefaultTransportSpec,
     createSeedState,
     getDateKey,
     formatHourLabel,

@@ -507,6 +507,32 @@
       .join('');
   }
 
+  function populateSubtypeSelect(selectId, vehicleType) {
+    const select = document.getElementById(selectId);
+    if (!select) return;
+    const list = (engine.TRANSPORT_SUBTYPES && engine.TRANSPORT_SUBTYPES[vehicleType]) || [];
+    const prev = select.value;
+    select.innerHTML = list
+      .map(
+        (item) =>
+          `<option value="${escapeHtml(item.id)}">${escapeHtml(item.transportKind)} — ${escapeHtml(item.vehicleSubtype)}</option>`
+      )
+      .join('');
+    if (list.some((item) => item.id === prev)) {
+      select.value = prev;
+    }
+  }
+
+  function getSelectedTransportSpec(selectId, vehicleType) {
+    const select = document.getElementById(selectId);
+    const list = (engine.TRANSPORT_SUBTYPES && engine.TRANSPORT_SUBTYPES[vehicleType]) || [];
+    const found = select && list.find((item) => item.id === select.value);
+    if (found) {
+      return { transportKind: found.transportKind, vehicleSubtype: found.vehicleSubtype };
+    }
+    return engine.getDefaultTransportSpec(vehicleType);
+  }
+
   function renderCheckInSlotOptions() {
     const typeSelect = document.getElementById('checkin-type');
     const slotSelect = document.getElementById('checkin-slot');
@@ -514,6 +540,7 @@
     const submitBtn = document.getElementById('checkin-submit-btn');
 
     const chosenType = typeSelect.value;
+    populateSubtypeSelect('checkin-subtype', chosenType);
     const zone = state.config.zones[chosenType];
     const occ = engine.getZoneOccupancy(state, chosenType);
 
@@ -628,7 +655,7 @@
             </td>
             <td data-label="Model &amp; Color">
               <span class="cell-primary">${escapeHtml(v.vehicleModel || 'Unspecified Model')}</span>
-              <span class="cell-secondary">${escapeHtml(v.vehicleColor || 'Unspecified Color')} · ${escapeHtml(zone ? zone.label : v.vehicleType)}</span>
+              <span class="cell-secondary">${escapeHtml(v.vehicleColor || 'Unspecified Color')} · ${escapeHtml(v.transportKind || '')}${v.vehicleSubtype ? ` (${escapeHtml(v.vehicleSubtype)})` : ''}</span>
             </td>
             <td data-label="Slot">
               <span class="status-badge badge-info mono">${escapeHtml(v.slotId)}</span>
@@ -901,15 +928,16 @@
   }
 
   function openParkingReceipt(ticket) {
-    const zone = state.config.zones[ticket.vehicleType];
+    const fallback = engine.getDefaultTransportSpec(ticket.vehicleType);
     openReceiptModal(
       'Official Parking Fee Receipt',
       [
         ['Receipt No.', ticket.id],
         ['Plate Number', ticket.plate],
+        ['Transportation', ticket.transportKind || fallback.transportKind],
+        ['Vehicle Type', ticket.vehicleSubtype || fallback.vehicleSubtype],
         ['Vehicle Model', ticket.vehicleModel || 'Unspecified Model'],
         ['Vehicle Color', ticket.vehicleColor || 'Unspecified Color'],
-        ['Vehicle Class', zone ? zone.label : ticket.vehicleType],
         ['Assigned Slot', ticket.slotId],
         ['Entry / Exit', `${engine.formatHourLabel(ticket.entryHour)} to ${engine.formatHourLabel(ticket.exitHour)}${ticket.overnight ? ' (Overnight)' : ''}`],
         ['Duration', `${ticket.hours} hour${ticket.hours === 1 ? '' : 's'}`],
@@ -923,15 +951,16 @@
   }
 
   function openViolationReceipt(violation) {
-    const zone = state.config.zones[violation.vehicleType];
+    const fallback = engine.getDefaultTransportSpec(violation.vehicleType);
     openReceiptModal(
       'Official Violation & Clamp Release Receipt',
       [
         ['Citation No.', violation.id],
         ['Plate Number', violation.plate],
+        ['Transportation', violation.transportKind || fallback.transportKind],
+        ['Vehicle Type', violation.vehicleSubtype || fallback.vehicleSubtype],
         ['Vehicle Model', violation.vehicleModel || 'Unspecified Model'],
         ['Vehicle Color', violation.vehicleColor || 'Unspecified Color'],
-        ['Vehicle Class', zone ? zone.label : violation.vehicleType],
         ['Location', violation.location],
         ['Offense', violation.offense],
         ['Clamp Release', violation.wasClamped ? 'Wheel Clamp Released' : 'No Clamp Applied'],
@@ -1157,11 +1186,15 @@
       const holdAlert = document.getElementById('checkin-hold-alert');
       holdAlert.hidden = true;
 
+      const chosenType = document.getElementById('checkin-type').value;
+      const spec = getSelectedTransportSpec('checkin-subtype', chosenType);
       const res = engine.checkInVehicle(
         state,
         {
           plate: document.getElementById('checkin-plate').value,
-          vehicleType: document.getElementById('checkin-type').value,
+          vehicleType: chosenType,
+          transportKind: spec.transportKind,
+          vehicleSubtype: spec.vehicleSubtype,
           vehicleModel: document.getElementById('checkin-model').value,
           vehicleColor: document.getElementById('checkin-color').value,
           slotId: document.getElementById('checkin-slot').value,
@@ -1320,17 +1353,24 @@
     });
 
     // Violations form & preset
+    document.getElementById('vio-type').addEventListener('change', () => {
+      populateSubtypeSelect('vio-subtype', document.getElementById('vio-type').value);
+    });
     document.getElementById('vio-preset').addEventListener('change', applySelectedViolationPreset);
     document.getElementById('violation-form').addEventListener('submit', (e) => {
       e.preventDefault();
       showErrorSummary('violation-error-summary', []);
       showInlineFeedback('violation-feedback', '', false);
 
+      const vioType = document.getElementById('vio-type').value;
+      const vioSpec = getSelectedTransportSpec('vio-subtype', vioType);
       const res = engine.recordViolation(
         state,
         {
           plate: document.getElementById('vio-plate').value,
-          vehicleType: document.getElementById('vio-type').value,
+          vehicleType: vioType,
+          transportKind: vioSpec.transportKind,
+          vehicleSubtype: vioSpec.vehicleSubtype,
           vehicleModel: document.getElementById('vio-model').value,
           vehicleColor: document.getElementById('vio-color').value,
           location: document.getElementById('vio-location').value,
@@ -1488,6 +1528,8 @@
   function init() {
     document.getElementById('checkin-entry-hour').value = getCurrentHour();
     document.getElementById('exit-hour').value = getCurrentHour();
+    populateSubtypeSelect('checkin-subtype', document.getElementById('checkin-type').value);
+    populateSubtypeSelect('vio-subtype', document.getElementById('vio-type').value);
     populateViolationPresets();
     bindEvents();
     if (ui.storageCorruptMessage) {

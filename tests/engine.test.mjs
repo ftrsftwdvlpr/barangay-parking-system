@@ -424,6 +424,8 @@ test('vehicleModel and vehicleColor are preserved across check-in, exit ticket, 
     {
       plate: 'VSM-101',
       vehicleType: 'car',
+      transportKind: 'Car',
+      vehicleSubtype: 'Sedan',
       vehicleModel: 'Toyota Vios',
       vehicleColor: 'Pearl White',
       entryHour: 9
@@ -431,12 +433,16 @@ test('vehicleModel and vehicleColor are preserved across check-in, exit ticket, 
     FIXED_NOW
   );
   assert.equal(ci.ok, true);
+  assert.equal(ci.vehicle.transportKind, 'Car');
+  assert.equal(ci.vehicle.vehicleSubtype, 'Sedan');
   assert.equal(ci.vehicle.vehicleModel, 'Toyota Vios');
   assert.equal(ci.vehicle.vehicleColor, 'Pearl White');
   state = ci.state;
 
   const ex = engine.settleVehicleExit(state, { plate: 'VSM-101', exitHour: 11, overnight: false }, FIXED_NOW);
   assert.equal(ex.ok, true);
+  assert.equal(ex.ticket.transportKind, 'Car');
+  assert.equal(ex.ticket.vehicleSubtype, 'Sedan');
   assert.equal(ex.ticket.vehicleModel, 'Toyota Vios');
   assert.equal(ex.ticket.vehicleColor, 'Pearl White');
   state = ex.state;
@@ -446,6 +452,8 @@ test('vehicleModel and vehicleColor are preserved across check-in, exit ticket, 
     {
       plate: 'KLM-202',
       vehicleType: 'car',
+      transportKind: 'SUV',
+      vehicleSubtype: 'Midsize SUV',
       vehicleModel: 'Honda City',
       vehicleColor: 'Red',
       location: 'Rizal St.',
@@ -456,6 +464,8 @@ test('vehicleModel and vehicleColor are preserved across check-in, exit ticket, 
     FIXED_NOW
   );
   assert.equal(vio.ok, true);
+  assert.equal(vio.violation.transportKind, 'SUV');
+  assert.equal(vio.violation.vehicleSubtype, 'Midsize SUV');
   assert.equal(vio.violation.vehicleModel, 'Honda City');
   assert.equal(vio.violation.vehicleColor, 'Red');
   state = vio.state;

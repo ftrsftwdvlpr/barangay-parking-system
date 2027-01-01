@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=10">
+  <link rel="stylesheet" href="styles.css?v=11">
 </head>
 <body>
   <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -189,18 +189,23 @@
 
                 <div class="field-row">
                   <div class="field-group">
-                    <label for="checkin-type" class="field-label">Vehicle</label>
+                    <label for="checkin-type" class="field-label">Zone</label>
                     <select id="checkin-type" class="select-control" required>
-                      <option value="motorcycle">Motorcycle</option>
-                      <option value="tricycle">Tricycle</option>
-                      <option value="car">Car / Van</option>
+                      <option value="motorcycle">Motorcycle (M)</option>
+                      <option value="tricycle">Tricycle / E-Bike (T)</option>
+                      <option value="car">4-Wheel (C)</option>
                     </select>
                   </div>
 
                   <div class="field-group">
-                    <label for="checkin-slot" class="field-label">Slot</label>
-                    <select id="checkin-slot" class="select-control mono"></select>
+                    <label for="checkin-subtype" class="field-label">Transport &amp; Type</label>
+                    <select id="checkin-subtype" class="select-control" required></select>
                   </div>
+                </div>
+
+                <div class="field-group">
+                  <label for="checkin-slot" class="field-label">Slot</label>
+                  <select id="checkin-slot" class="select-control mono"></select>
                 </div>
 
                 <div class="field-row">
@@ -364,13 +369,18 @@
                 </div>
 
                 <div class="field-group">
-                  <label for="vio-type" class="field-label">Vehicle</label>
+                  <label for="vio-type" class="field-label">Zone</label>
                   <select id="vio-type" class="select-control" required>
-                    <option value="motorcycle">Motorcycle</option>
-                    <option value="tricycle">Tricycle</option>
-                    <option value="car" selected>Car / Van</option>
+                    <option value="motorcycle">Motorcycle (M)</option>
+                    <option value="tricycle">Tricycle / E-Bike (T)</option>
+                    <option value="car" selected>4-Wheel (C)</option>
                   </select>
                 </div>
+              </div>
+
+              <div class="field-group">
+                <label for="vio-subtype" class="field-label">Transport &amp; Type</label>
+                <select id="vio-subtype" class="select-control" required></select>
               </div>
 
               <div class="field-row">
@@ -639,7 +649,7 @@
     </div>
   </div>
 
-  <script src="engine.js?v=10"></script>
-  <script src="app.js?v=10"></script>
+  <script src="engine.js?v=11"></script>
+  <script src="app.js?v=11"></script>
 </body>
 </html>
