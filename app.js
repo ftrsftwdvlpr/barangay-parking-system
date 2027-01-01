@@ -869,9 +869,9 @@
               <span class="cell-secondary">${escapeHtml(v.offense)}</span>
               ${extraDetail}
             </td>
-            <td data-label="Status">
+            <td data-label="Status" class="status-cell">
               ${statusBadge}
-              <span class="cell-secondary">${escapeHtml(v.status === 'active' ? v.reportedAt : v.settledAt)}</span>
+              <span class="cell-secondary mono">${escapeHtml(v.status === 'active' ? v.reportedAt : v.settledAt)}</span>
             </td>
             <td data-label="Fine" class="num mono"><strong>${formatPeso(v.fine)}</strong></td>
             <td data-label="Actions" class="actions-col">${actionButtons}</td>
