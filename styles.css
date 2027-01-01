@@ -25,6 +25,10 @@
   --red-hover: #DC2626;
   --red-on: #FFFFFF;
 
+  /* Clamped Highlight (Solid Yellow) */
+  --yellow-solid: #EAB308;
+  --yellow-on: #0A0A0A;
+
   /* Semantic Aliases */
   --color-primary: var(--slate-text);
   --color-on-primary: var(--slate-bg);
@@ -916,6 +920,16 @@ select:disabled {
 .badge-warn {
   background: var(--red-solid);
   color: var(--red-on);
+}
+
+.badge-clamped {
+  background: var(--yellow-solid);
+  color: var(--yellow-on);
+}
+
+.text-clamped {
+  color: var(--yellow-solid);
+  font-weight: 700;
 }
 
 .badge-neutral {

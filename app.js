@@ -293,8 +293,8 @@
       `${finesSettledToday} settled`;
 
     document.getElementById('kpi-active-holds').textContent = String(activeHolds.length);
-    document.getElementById('kpi-active-holds-meta').textContent =
-      `${uniqueHeldPlates} plate${uniqueHeldPlates === 1 ? '' : 's'} · ${clampedCount} clamped`;
+    document.getElementById('kpi-active-holds-meta').innerHTML =
+      `${uniqueHeldPlates} plate${uniqueHeldPlates === 1 ? '' : 's'} · <span class="text-clamped">${clampedCount} clamped</span>`;
 
     renderCollectionsVisual();
     renderRecentActivity();
@@ -799,7 +799,7 @@
         let statusBadge = '';
         if (v.status === 'active') {
           statusBadge = v.clamped
-            ? '<span class="status-badge badge-danger">Clamped</span>'
+            ? '<span class="status-badge badge-clamped">Clamped</span>'
             : '<span class="status-badge badge-warn">Unpaid</span>';
         } else if (v.status === 'settled') {
           statusBadge = '<span class="status-badge badge-success">Paid</span>';
