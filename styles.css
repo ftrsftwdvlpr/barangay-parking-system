@@ -6,14 +6,14 @@
    ========================================================================== */
 
 :root {
-  /* 1. Solid Charcoal Slate */
-  --slate-bg: #0F1115;
-  --slate-card: #171A21;
-  --slate-muted: #222732;
-  --slate-border: #2A303C;
-  --slate-border-strong: #3B4354;
+  /* 1. True Neutral Dark (Zero Blue Tint) */
+  --slate-bg: #0A0A0A;
+  --slate-card: #141414;
+  --slate-muted: #1F1F1F;
+  --slate-border: #262626;
+  --slate-border-strong: #3A3A3A;
   --slate-text: #FFFFFF;
-  --slate-text-muted: #A1A8B3;
+  --slate-text-muted: #A3A3A3;
 
   /* 2. Solid Blue */
   --blue-solid: #1D4ED8;
@@ -1165,7 +1165,7 @@ select:disabled {
   position: fixed;
   inset: 0;
   z-index: 100;
-  background: rgba(12, 17, 24, 0.75);
+  background: rgba(0, 0, 0, 0.78);
   display: grid;
   place-items: center;
   padding: var(--space-lg);
