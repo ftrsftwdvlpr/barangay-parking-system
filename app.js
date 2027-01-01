@@ -313,69 +313,85 @@
     tableBtn.classList.toggle('is-active', !isChart);
     tableBtn.setAttribute('aria-pressed', String(!isChart));
 
-    // Render SVG Chart
+    // Render Clean Modern Grouped SVG Bar Chart (Strict 3-Color System, Zero Hatching)
     const svg = document.getElementById('collections-svg');
     const data = state.dailyCollections;
     const width = 640;
     const height = 230;
-    const pad = { top: 20, right: 16, bottom: 38, left: 56 };
+    const pad = { top: 18, right: 14, bottom: 34, left: 54 };
     const innerW = width - pad.left - pad.right;
     const innerH = height - pad.top - pad.bottom;
 
     const rawMax = Math.max(
-      100,
+      200,
       ...data.map((d) => Math.max(Number(d.parking) || 0, Number(d.fines) || 0))
     );
-    const maxVal = Math.ceil(rawMax / 200) * 200;
+    const maxVal = Math.ceil(rawMax / 250) * 250;
+
+    function formatAxisPeso(val) {
+      if (val === 0) return '₱0';
+      if (val >= 1000) return `₱${(val / 1000).toFixed(val % 1000 === 0 ? 0 : 1)}k`;
+      return `₱${val}`;
+    }
+
+    function topRoundedBarPath(x, y, w, h, r) {
+      const radius = Math.min(r, w / 2, h);
+      return [
+        `M ${x} ${y + h}`,
+        `L ${x} ${y + radius}`,
+        `Q ${x} ${y} ${x + radius} ${y}`,
+        `L ${x + w - radius} ${y}`,
+        `Q ${x + w} ${y} ${x + w} ${y + radius}`,
+        `L ${x + w} ${y + h}`,
+        'Z'
+      ].join(' ');
+    }
 
     const gridLines = [0, 0.25, 0.5, 0.75, 1]
       .map((ratio) => {
         const y = pad.top + innerH * (1 - ratio);
         const val = Math.round(maxVal * ratio);
         return `
-          <line x1="${pad.left}" y1="${y}" x2="${width - pad.right}" y2="${y}" stroke="var(--chart-grid-line)" stroke-dasharray="${ratio === 0 ? '0' : '3 3'}" />
-          <text x="${pad.left - 8}" y="${y + 4}" text-anchor="end" class="chart-axis-text">${val}</text>
+          <line x1="${pad.left}" y1="${y}" x2="${width - pad.right}" y2="${y}" stroke="var(--chart-grid)" stroke-width="1" opacity="${ratio === 0 ? '1' : '0.6'}" />
+          <text x="${pad.left - 10}" y="${y + 4}" text-anchor="end" class="chart-axis-text">${formatAxisPeso(val)}</text>
         `;
       })
       .join('');
 
     const groupWidth = innerW / Math.max(1, data.length);
-    const barW = Math.min(26, Math.max(14, (groupWidth - 18) / 2));
+    const barW = Math.min(22, Math.max(12, (groupWidth - 24) / 2));
+    const barGap = 5;
 
     const bars = data
       .map((d, idx) => {
         const centerX = pad.left + groupWidth * idx + groupWidth / 2;
         const pVal = Number(d.parking) || 0;
         const fVal = Number(d.fines) || 0;
-        const pHeight = (pVal / maxVal) * innerH;
-        const fHeight = (fVal / maxVal) * innerH;
+        const pHeight = pVal > 0 ? Math.max(4, (pVal / maxVal) * innerH) : 0;
+        const fHeight = fVal > 0 ? Math.max(4, (fVal / maxVal) * innerH) : 0;
         const pY = pad.top + innerH - pHeight;
         const fY = pad.top + innerH - fHeight;
 
+        const pBar =
+          pHeight > 0
+            ? `<path class="chart-bar" d="${topRoundedBarPath(centerX - barW - barGap / 2, pY, barW, pHeight, 4)}" fill="var(--chart-parking)"><title>${escapeHtml(d.dateKey)} Parking: ${formatPeso(pVal)}</title></path>`
+            : '';
+        const fBar =
+          fHeight > 0
+            ? `<path class="chart-bar" d="${topRoundedBarPath(centerX + barGap / 2, fY, barW, fHeight, 4)}" fill="var(--chart-fines)"><title>${escapeHtml(d.dateKey)} Fines: ${formatPeso(fVal)}</title></path>`
+            : '';
+
         return `
           <g>
-            <rect x="${centerX - barW - 2}" y="${pY}" width="${barW}" height="${Math.max(1, pHeight)}" rx="3" fill="var(--chart-parking-fill)">
-              <title>${escapeHtml(d.dateKey)} Parking Fees: ${formatPeso(pVal)}</title>
-            </rect>
-            <rect x="${centerX + 2}" y="${fY}" width="${barW}" height="${Math.max(1, fHeight)}" rx="3" fill="url(#fines-hatch)" stroke="var(--chart-fines-stroke)" stroke-width="1">
-              <title>${escapeHtml(d.dateKey)} Violation Fines: ${formatPeso(fVal)}</title>
-            </rect>
-            <text x="${centerX}" y="${height - 14}" text-anchor="middle" class="chart-axis-text">${escapeHtml(d.label)}</text>
+            ${pBar}
+            ${fBar}
+            <text x="${centerX}" y="${height - 10}" text-anchor="middle" class="chart-axis-text">${escapeHtml(d.label)}</text>
           </g>
         `;
       })
       .join('');
 
-    svg.innerHTML = `
-      <defs>
-        <pattern id="fines-hatch" width="6" height="6" patternTransform="rotate(-45 0 0)" patternUnits="userSpaceOnUse">
-          <rect width="6" height="6" fill="var(--chart-fines-bg)"></rect>
-          <line x1="0" y1="0" x2="0" y2="6" stroke="var(--chart-fines-stroke)" stroke-width="2"></line>
-        </pattern>
-      </defs>
-      ${gridLines}
-      ${bars}
-    `;
+    svg.innerHTML = `${gridLines}${bars}`;
 
     // Render Table
     const tbody = document.getElementById('collections-table-body');
@@ -778,7 +794,7 @@
         } else if (v.status === 'settled') {
           statusBadge = '<span class="status-badge badge-success">Paid</span>';
         } else {
-          statusBadge = '<span class="status-badge badge-info">Waived</span>';
+          statusBadge = '<span class="status-badge badge-neutral">Waived</span>';
         }
 
         const extraDetail =
