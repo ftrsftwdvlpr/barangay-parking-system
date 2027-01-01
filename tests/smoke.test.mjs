@@ -116,6 +116,12 @@ test('index.html uses cache-busting query versions on styles.css, engine.js, and
   assert.match(html, /src="app\.js\?v=\d+"/);
 });
 
+test('sticky top navigation bar is not broken by overflow-x: hidden', () => {
+  const css = readProjectFile('styles.css');
+  assert.equal(css.includes('overflow-x: hidden'), false, 'overflow-x: hidden on html/body breaks position: sticky');
+  assert.match(css, /\.topbar\s*\{[^}]*position:\s*sticky[^}]*top:\s*0/s);
+});
+
 test('engine.js and app.js pass Node syntax checks', () => {
   for (const script of ['engine.js', 'app.js']) {
     execFileSync(process.execPath, ['--check', path.join(ROOT, script)], { stdio: 'pipe' });
