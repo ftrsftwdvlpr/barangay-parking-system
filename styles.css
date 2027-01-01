@@ -53,9 +53,9 @@
   --chart-fines: var(--red-solid);
   --chart-grid: var(--slate-border);
 
-  /* Typography */
-  --font-sans: 'Atkinson Hyperlegible', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  /* Typography — Civic Operations & Transit Signage Pairing */
+  --font-sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   /* Spacing Scale */
   --space-xs: 4px;
@@ -157,10 +157,12 @@ select:disabled {
 .mono {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
 }
 
 .uppercase {
   text-transform: uppercase;
+  letter-spacing: 0.03em;
 }
 
 /* ==========================================================================
@@ -289,8 +291,9 @@ select:disabled {
 
 .page-title {
   margin: 0;
-  font-size: 1.3rem;
-  font-weight: 700;
+  font-size: 1.35rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
   line-height: 1.2;
 }
 
@@ -395,8 +398,9 @@ select:disabled {
 
 .panel-title {
   margin: 0;
-  font-size: 1rem;
-  font-weight: 700;
+  font-size: 0.98rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
 .list-count {

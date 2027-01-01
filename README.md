@@ -45,6 +45,6 @@ node --test tests/*.test.mjs
 ## Architecture
 
 - `engine.js` — Pure UMD domain engine (slot allocation, fee math, rolling 7-day calendar ledger, clamping holds, Admin config validation, CSV/JSON serialization).
-- `index.html` & `styles.css` — Accessible dark-first (plus light mode) 3-view interface (`Atkinson Hyperlegible` + `Fira Code`, 44px touch targets, ARIA live announcer, `@media print` receipts).
+- `index.html` & `styles.css` — Dark-only 4-category interface (`IBM Plex Sans` + `IBM Plex Mono`, 44px touch targets, ARIA live announcer, `@media print` receipts).
 - `app.js` — Client-side controller wiring DOM events, SVG chart / accessible table view, interactive slot grid, modals, and `localStorage`.
 - `tests/` — Unit tests (`engine.test.mjs`) and DOM/integrity smoke tests (`smoke.test.mjs`).
