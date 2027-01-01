@@ -122,6 +122,15 @@ test('sticky top navigation bar is not broken by overflow-x: hidden', () => {
   assert.match(css, /\.topbar\s*\{[^}]*position:\s*sticky[^}]*top:\s*0/s);
 });
 
+test('dark-mode only: no light mode toggle exists and vehicle model/color inputs exist', () => {
+  const html = readProjectFile('index.html');
+  const css = readProjectFile('styles.css');
+  assert.equal(html.includes('theme-toggle-btn'), false, 'Light mode toggle should be removed');
+  assert.equal(css.includes('[data-theme="dark"]'), false, 'Light theme override block should be removed');
+  assert.ok(html.includes('id="checkin-model"') && html.includes('id="checkin-color"'));
+  assert.ok(html.includes('id="vio-model"') && html.includes('id="vio-color"'));
+});
+
 test('engine.js and app.js pass Node syntax checks', () => {
   for (const script of ['engine.js', 'app.js']) {
     execFileSync(process.execPath, ['--check', path.join(ROOT, script)], { stdio: 'pipe' });

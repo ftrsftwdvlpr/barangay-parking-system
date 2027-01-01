@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fira+Code:wght@500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=5">
+  <link rel="stylesheet" href="styles.css?v=6">
 </head>
 <body>
   <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -45,9 +45,6 @@
         </nav>
 
         <div class="topbar-actions">
-          <button type="button" id="theme-toggle-btn" class="btn btn-outline btn-sm" aria-pressed="true">
-            <span id="theme-toggle-label">Light</span>
-          </button>
           <button type="button" id="quick-checkin-btn" class="btn btn-primary btn-sm">
             Check In
           </button>
@@ -180,6 +177,18 @@
 
                 <div class="field-row">
                   <div class="field-group">
+                    <label for="checkin-model" class="field-label">Vehicle Model</label>
+                    <input type="text" id="checkin-model" class="input-control" placeholder="e.g. Toyota Vios" maxlength="60" required>
+                  </div>
+
+                  <div class="field-group">
+                    <label for="checkin-color" class="field-label">Vehicle Color</label>
+                    <input type="text" id="checkin-color" class="input-control" placeholder="e.g. White" maxlength="32" required>
+                  </div>
+                </div>
+
+                <div class="field-row">
+                  <div class="field-group">
                     <label for="checkin-type" class="field-label">Vehicle</label>
                     <select id="checkin-type" class="select-control" required>
                       <option value="motorcycle">Motorcycle</option>
@@ -303,9 +312,9 @@
                     <thead>
                       <tr>
                         <th scope="col">Plate</th>
+                        <th scope="col">Model &amp; Color</th>
                         <th scope="col">Slot</th>
                         <th scope="col">In</th>
-                        <th scope="col">Rate</th>
                         <th scope="col" class="actions-col">Action</th>
                       </tr>
                     </thead>
@@ -320,7 +329,7 @@
                     <thead>
                       <tr>
                         <th scope="col">Receipt</th>
-                        <th scope="col">Plate</th>
+                        <th scope="col">Vehicle</th>
                         <th scope="col">Stay</th>
                         <th scope="col" class="num">Fee</th>
                         <th scope="col" class="actions-col">Slip</th>
@@ -361,6 +370,18 @@
                     <option value="tricycle">Tricycle</option>
                     <option value="car" selected>Car / Van</option>
                   </select>
+                </div>
+              </div>
+
+              <div class="field-row">
+                <div class="field-group">
+                  <label for="vio-model" class="field-label">Vehicle Model</label>
+                  <input type="text" id="vio-model" class="input-control" placeholder="e.g. Mitsubishi Mirage" maxlength="60" required>
+                </div>
+
+                <div class="field-group">
+                  <label for="vio-color" class="field-label">Vehicle Color</label>
+                  <input type="text" id="vio-color" class="input-control" placeholder="e.g. Red" maxlength="32" required>
                 </div>
               </div>
 
@@ -425,7 +446,7 @@
               <table class="data-table data-table-responsive">
                 <thead>
                   <tr>
-                    <th scope="col">Plate</th>
+                    <th scope="col">Vehicle</th>
                     <th scope="col">Location &amp; Offense</th>
                     <th scope="col">Status</th>
                     <th scope="col" class="num">Fine</th>
@@ -618,7 +639,7 @@
     </div>
   </div>
 
-  <script src="engine.js?v=5"></script>
-  <script src="app.js?v=5"></script>
+  <script src="engine.js?v=6"></script>
+  <script src="app.js?v=6"></script>
 </body>
 </html>

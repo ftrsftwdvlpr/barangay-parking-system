@@ -147,13 +147,15 @@
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
+  function formatVehicleSpec(item) {
+    const color = item && item.vehicleColor ? item.vehicleColor : 'Unspecified Color';
+    const model = item && item.vehicleModel ? item.vehicleModel : 'Unspecified Model';
+    return `${color} ${model}`;
+  }
+
   function applyTheme() {
-    const isDark = state.theme !== 'light';
-    document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
-    const toggleBtn = document.getElementById('theme-toggle-btn');
-    const toggleLabel = document.getElementById('theme-toggle-label');
-    if (toggleBtn) toggleBtn.setAttribute('aria-pressed', String(isDark));
-    if (toggleLabel) toggleLabel.textContent = isDark ? 'Light' : 'Dark';
+    state.theme = 'dark';
+    document.documentElement.setAttribute('data-theme', 'dark');
   }
 
   function switchView(viewName, options) {
@@ -557,10 +559,12 @@
             const parked = occupiedMap.get(slotId);
             const selected = ui.selectedSlotId === slotId;
             if (parked) {
+              const spec = formatVehicleSpec(parked);
               return `
-                <button type="button" class="slot-tile is-occupied ${selected ? 'is-selected' : ''}" data-slot-id="${safeSlotId}" data-slot-type="${escapeHtml(type)}" data-slot-plate="${escapeHtml(parked.plate)}" aria-label="Slot ${safeSlotId}, occupied by ${escapeHtml(parked.plate)}, entered at ${engine.formatHourLabel(parked.entryHour)}. Click to settle exit.">
+                <button type="button" class="slot-tile is-occupied ${selected ? 'is-selected' : ''}" data-slot-id="${safeSlotId}" data-slot-type="${escapeHtml(type)}" data-slot-plate="${escapeHtml(parked.plate)}" title="${escapeHtml(parked.plate)} — ${escapeHtml(spec)}" aria-label="Slot ${safeSlotId}, occupied by ${escapeHtml(parked.plate)}, ${escapeHtml(spec)}, entered at ${engine.formatHourLabel(parked.entryHour)}. Click to settle exit.">
                   <span class="slot-tile-id">${safeSlotId}</span>
                   <span class="slot-tile-main">${escapeHtml(parked.plate)}</span>
+                  <span class="slot-tile-desc">${escapeHtml(spec)}</span>
                 </button>
               `;
             }
@@ -568,6 +572,7 @@
               <button type="button" class="slot-tile ${selected ? 'is-selected' : ''}" data-slot-id="${safeSlotId}" data-slot-type="${escapeHtml(type)}" aria-label="Slot ${safeSlotId}, open. Click to select for check-in.">
                 <span class="slot-tile-id">${safeSlotId}</span>
                 <span class="slot-tile-main">Open</span>
+                <span class="slot-tile-desc">${escapeHtml(zone.shortLabel)}</span>
               </button>
             `;
           })
@@ -599,6 +604,8 @@
         v.plate.toLowerCase().includes(query) ||
         (queryKey && engine.plateKey(v.plate).includes(queryKey)) ||
         v.slotId.toLowerCase().includes(query) ||
+        (v.vehicleModel || '').toLowerCase().includes(query) ||
+        (v.vehicleColor || '').toLowerCase().includes(query) ||
         (v.note || '').toLowerCase().includes(query)
       );
     });
@@ -619,12 +626,14 @@
               <span class="cell-primary mono">${escapeHtml(v.plate)}</span>
               ${v.note ? `<span class="cell-secondary">${escapeHtml(v.note)}</span>` : ''}
             </td>
-            <td data-label="Zone / Slot">
-              <span class="status-badge badge-info mono">${escapeHtml(v.slotId)}</span>
-              <span class="cell-secondary">${escapeHtml(zone ? zone.label : v.vehicleType)}</span>
+            <td data-label="Model &amp; Color">
+              <span class="cell-primary">${escapeHtml(v.vehicleModel || 'Unspecified Model')}</span>
+              <span class="cell-secondary">${escapeHtml(v.vehicleColor || 'Unspecified Color')} · ${escapeHtml(zone ? zone.label : v.vehicleType)}</span>
             </td>
-            <td data-label="Entry" class="mono">${engine.formatHourLabel(v.entryHour)}</td>
-            <td data-label="Rate Snapshot" class="mono">${formatPeso(v.baseFee)} + ${formatPeso(v.extraPerHour)}/hr</td>
+            <td data-label="Slot">
+              <span class="status-badge badge-info mono">${escapeHtml(v.slotId)}</span>
+            </td>
+            <td data-label="In" class="mono">${engine.formatHourLabel(v.entryHour)}</td>
             <td data-label="Action" class="actions-col">
               <button type="button" class="btn btn-outline btn-sm" data-settle-plate="${escapeHtml(v.plate)}">Settle Exit</button>
             </td>
@@ -648,9 +657,9 @@
         (t) => `
           <tr>
             <td data-label="Receipt ID" class="mono">${escapeHtml(t.id)}</td>
-            <td data-label="Plate / Slot">
-              <span class="cell-primary mono">${escapeHtml(t.plate)}</span>
-              <span class="cell-secondary">${escapeHtml(t.slotId)} · ${escapeHtml(t.settledAt)}</span>
+            <td data-label="Vehicle">
+              <span class="cell-primary mono">${escapeHtml(t.plate)} (${escapeHtml(t.slotId)})</span>
+              <span class="cell-secondary">${escapeHtml(formatVehicleSpec(t))}</span>
             </td>
             <td data-label="Stay" class="mono">${escapeHtml(t.hours)} hr${t.hours === 1 ? '' : 's'} (${engine.formatHourLabel(t.entryHour)}-${engine.formatHourLabel(t.exitHour)}${t.overnight ? ' O/N' : ''})</td>
             <td data-label="Fee" class="num mono"><strong>${formatPeso(t.fee)}</strong></td>
@@ -693,9 +702,8 @@
       return;
     }
 
-    const zone = state.config.zones[vehicle.vehicleType];
     metaEl.className = 'lookup-pill is-verified';
-    metaEl.textContent = `${vehicle.plate} · ${zone ? zone.label : vehicle.vehicleType} · Slot ${vehicle.slotId} · Entered ${engine.formatHourLabel(vehicle.entryHour)}`;
+    metaEl.textContent = `${vehicle.plate} · ${formatVehicleSpec(vehicle)} · Slot ${vehicle.slotId} · In ${engine.formatHourLabel(vehicle.entryHour)}`;
 
     const exitHour = Number(exitHourInput.value);
     const calc = engine.computeParkingStay(
@@ -767,6 +775,8 @@
       return (
         v.plate.toLowerCase().includes(query) ||
         (queryKey && engine.plateKey(v.plate).includes(queryKey)) ||
+        (v.vehicleModel || '').toLowerCase().includes(query) ||
+        (v.vehicleColor || '').toLowerCase().includes(query) ||
         v.id.toLowerCase().includes(query) ||
         v.location.toLowerCase().includes(query) ||
         v.offense.toLowerCase().includes(query)
@@ -822,8 +832,9 @@
 
         return `
           <tr>
-            <td data-label="Plate / ID">
+            <td data-label="Vehicle">
               <span class="cell-primary mono">${escapeHtml(v.plate)}</span>
+              <span class="cell-secondary">${escapeHtml(formatVehicleSpec(v))}</span>
               <span class="cell-secondary mono">${escapeHtml(v.id)} · ${escapeHtml(zone ? zone.shortLabel : v.vehicleType)}</span>
             </td>
             <td data-label="Street &amp; Offense">
@@ -896,6 +907,8 @@
       [
         ['Receipt No.', ticket.id],
         ['Plate Number', ticket.plate],
+        ['Vehicle Model', ticket.vehicleModel || 'Unspecified Model'],
+        ['Vehicle Color', ticket.vehicleColor || 'Unspecified Color'],
         ['Vehicle Class', zone ? zone.label : ticket.vehicleType],
         ['Assigned Slot', ticket.slotId],
         ['Entry / Exit', `${engine.formatHourLabel(ticket.entryHour)} to ${engine.formatHourLabel(ticket.exitHour)}${ticket.overnight ? ' (Overnight)' : ''}`],
@@ -916,6 +929,8 @@
       [
         ['Citation No.', violation.id],
         ['Plate Number', violation.plate],
+        ['Vehicle Model', violation.vehicleModel || 'Unspecified Model'],
+        ['Vehicle Color', violation.vehicleColor || 'Unspecified Color'],
         ['Vehicle Class', zone ? zone.label : violation.vehicleType],
         ['Location', violation.location],
         ['Offense', violation.offense],
@@ -981,23 +996,13 @@
       document.getElementById('checkin-plate').focus();
     });
 
-    // Theme toggle
-    document.getElementById('theme-toggle-btn').addEventListener('click', () => {
-      state.theme = state.theme === 'dark' ? 'light' : 'dark';
-      saveState();
-      applyTheme();
-      announce(`Switched to ${state.theme} mode`);
-    });
-
     // Reset Demo Data (inline confirmation)
     document.getElementById('reset-demo-btn').addEventListener('click', () => {
       openConfirmModal(
         'Reset Demo Data?',
         'This replaces all current parked vehicles, receipts, violations, and custom rates with fresh sample barangay records.',
         () => {
-          const currentTheme = state.theme;
           state = engine.createSeedState(new Date());
-          state.theme = currentTheme;
           ui.selectedSlotId = '';
           saveState();
           renderAll();
@@ -1157,6 +1162,8 @@
         {
           plate: document.getElementById('checkin-plate').value,
           vehicleType: document.getElementById('checkin-type').value,
+          vehicleModel: document.getElementById('checkin-model').value,
+          vehicleColor: document.getElementById('checkin-color').value,
           slotId: document.getElementById('checkin-slot').value,
           entryHour: Number(document.getElementById('checkin-entry-hour').value),
           note: document.getElementById('checkin-note').value
@@ -1169,7 +1176,7 @@
           const totalFine = (res.holds || [res.hold]).reduce((s, h) => s + Number(h.fine || 0), 0);
           ui.blockedPlateForJump = res.hold.plate;
           document.getElementById('checkin-hold-title').textContent =
-            `${res.hold.plate} — ${res.hold.clamped ? 'WHEEL CLAMPED HOLD' : 'UNPAID CITATION HOLD'}`;
+            `${res.hold.plate} (${formatVehicleSpec(res.hold)}) — ${res.hold.clamped ? 'Clamped Hold' : 'Unpaid Hold'}`;
           document.getElementById('checkin-hold-details').textContent =
             `${res.hold.offense} at ${res.hold.location}. Unpaid total: ${formatPeso(totalFine)} across ${(res.holds || [res.hold]).length} active citation(s).`;
           holdAlert.hidden = false;
@@ -1195,12 +1202,14 @@
       ui.selectedSlotId = '';
       saveState();
       document.getElementById('checkin-plate').value = '';
+      document.getElementById('checkin-model').value = '';
+      document.getElementById('checkin-color').value = '';
       document.getElementById('checkin-note').value = '';
       document.getElementById('checkin-entry-hour').value = getCurrentHour();
       renderAll();
       showInlineFeedback(
         'checkin-feedback',
-        `Admitted ${res.vehicle.plate} to slot ${res.vehicle.slotId} (rate locked at ${formatPeso(res.vehicle.baseFee)} + ${formatPeso(res.vehicle.extraPerHour)}/hr).`,
+        `Checked in ${res.vehicle.plate} (${formatVehicleSpec(res.vehicle)}) to slot ${res.vehicle.slotId}.`,
         false
       );
       announce(`Checked in ${res.vehicle.plate} at slot ${res.vehicle.slotId}.`);
@@ -1322,6 +1331,8 @@
         {
           plate: document.getElementById('vio-plate').value,
           vehicleType: document.getElementById('vio-type').value,
+          vehicleModel: document.getElementById('vio-model').value,
+          vehicleColor: document.getElementById('vio-color').value,
           location: document.getElementById('vio-location').value,
           offense: document.getElementById('vio-offense').value,
           clamped: document.getElementById('vio-clamped').checked,
@@ -1347,6 +1358,8 @@
       ui.violationFilter = 'active';
       saveState();
       document.getElementById('vio-plate').value = '';
+      document.getElementById('vio-model').value = '';
+      document.getElementById('vio-color').value = '';
       document.getElementById('vio-location').value = '';
       document.getElementById('vio-note').value = '';
       applySelectedViolationPreset();

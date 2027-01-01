@@ -412,3 +412,58 @@ test('Finding #6: updateZoneConfig rejects empty strings instead of coercing the
   assert.ok(res.errors.some((e) => e.fieldId === 'cfg-motorcycle-base'));
   assert.ok(res.errors.some((e) => e.fieldId === 'cfg-motorcycle-extra'));
 });
+
+test('vehicleModel and vehicleColor are preserved across check-in, exit ticket, violations, and CSV exports', () => {
+  let state = engine.createSeedState(FIXED_NOW);
+  state.activeVehicles = [];
+  state.completedTickets = [];
+  state.violations = [];
+
+  const ci = engine.checkInVehicle(
+    state,
+    {
+      plate: 'VSM-101',
+      vehicleType: 'car',
+      vehicleModel: 'Toyota Vios',
+      vehicleColor: 'Pearl White',
+      entryHour: 9
+    },
+    FIXED_NOW
+  );
+  assert.equal(ci.ok, true);
+  assert.equal(ci.vehicle.vehicleModel, 'Toyota Vios');
+  assert.equal(ci.vehicle.vehicleColor, 'Pearl White');
+  state = ci.state;
+
+  const ex = engine.settleVehicleExit(state, { plate: 'VSM-101', exitHour: 11, overnight: false }, FIXED_NOW);
+  assert.equal(ex.ok, true);
+  assert.equal(ex.ticket.vehicleModel, 'Toyota Vios');
+  assert.equal(ex.ticket.vehicleColor, 'Pearl White');
+  state = ex.state;
+
+  const vio = engine.recordViolation(
+    state,
+    {
+      plate: 'KLM-202',
+      vehicleType: 'car',
+      vehicleModel: 'Honda City',
+      vehicleColor: 'Red',
+      location: 'Rizal St.',
+      offense: 'Wheel-clamped illegal parking',
+      clamped: true,
+      fine: 500
+    },
+    FIXED_NOW
+  );
+  assert.equal(vio.ok, true);
+  assert.equal(vio.violation.vehicleModel, 'Honda City');
+  assert.equal(vio.violation.vehicleColor, 'Red');
+  state = vio.state;
+
+  const parkingCsv = engine.serializeParkingLogCsv(state);
+  const violationsCsv = engine.serializeViolationsCsv(state);
+  assert.ok(parkingCsv.includes('Toyota Vios'));
+  assert.ok(parkingCsv.includes('Pearl White'));
+  assert.ok(violationsCsv.includes('Honda City'));
+  assert.ok(violationsCsv.includes('Red'));
+});

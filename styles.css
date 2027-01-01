@@ -1,83 +1,12 @@
 /* ==========================================================================
-   Barangay Parking System — Strict 3-Color Palette
+   Barangay Parking System — Dark-Only Strict 3-Color Palette
    1. Neutral Slate (Canvas, Surfaces, Text, Open Slots)
    2. Civic Blue (Primary Actions, Parking Lot, Occupied Slots, Paid)
    3. Enforcement Red (Violations, Clamping, Gate Holds, Destructive)
    ========================================================================== */
 
 :root {
-  /* 1. Neutral Slate (Light Mode) */
-  --slate-bg: #F8FAFC;
-  --slate-card: #FFFFFF;
-  --slate-muted: #EEF2F6;
-  --slate-border: #E2E8F0;
-  --slate-border-strong: #CBD5E1;
-  --slate-text: #0F172A;
-  --slate-text-muted: #475569;
-
-  /* 2. Civic Blue */
-  --blue-solid: #0369A1;
-  --blue-hover: #075985;
-  --blue-on: #FFFFFF;
-  --blue-tint: #E0F2FE;
-  --blue-fg: #075985;
-  --blue-border: #7DD3FC;
-
-  /* 3. Enforcement Red */
-  --red-solid: #DC2626;
-  --red-hover: #B91C1C;
-  --red-on: #FFFFFF;
-  --red-tint: #FEE2E2;
-  --red-fg: #991B1B;
-  --red-border: #FCA5A5;
-
-  /* Semantic Aliases */
-  --color-primary: var(--slate-text);
-  --color-on-primary: var(--slate-card);
-  --color-accent: var(--blue-solid);
-  --color-accent-hover: var(--blue-hover);
-  --color-on-accent: var(--blue-on);
-  --color-background: var(--slate-bg);
-  --color-foreground: var(--slate-text);
-  --color-card: var(--slate-card);
-  --color-card-foreground: var(--slate-text);
-  --color-muted: var(--slate-muted);
-  --color-muted-foreground: var(--slate-text-muted);
-  --color-border: var(--slate-border);
-  --color-border-strong: var(--slate-border-strong);
-  --color-destructive: var(--red-solid);
-  --color-destructive-hover: var(--red-hover);
-  --color-on-destructive: var(--red-on);
-  --color-ring: var(--blue-solid);
-
-  /* Chart Colors (Strict 3-Color System) */
-  --chart-parking: var(--blue-solid);
-  --chart-fines: var(--red-solid);
-  --chart-grid: var(--slate-border);
-
-  /* Typography */
-  --font-sans: 'Atkinson Hyperlegible', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-
-  /* Spacing Scale */
-  --space-xs: 4px;
-  --space-sm: 8px;
-  --space-md: 12px;
-  --space-lg: 16px;
-  --space-xl: 24px;
-  --space-2xl: 32px;
-
-  /* Radii & Dimensions */
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 12px;
-  --topbar-height: 60px;
-  --transition-fast: 140ms ease;
-}
-
-/* Dark Mode (Default) — Same Exact 3 Hues */
-[data-theme="dark"] {
-  /* 1. Neutral Slate */
+  /* 1. Neutral Slate (Dark Only) */
   --slate-bg: #0C1118;
   --slate-card: #121923;
   --slate-muted: #1B2432;
@@ -102,9 +31,48 @@
   --red-fg: #FECDD3;
   --red-border: #6B1E2E;
 
+  /* Semantic Aliases */
+  --color-primary: var(--slate-text);
+  --color-on-primary: #0F172A;
+  --color-accent: var(--blue-solid);
+  --color-accent-hover: var(--blue-hover);
+  --color-on-accent: var(--blue-on);
+  --color-background: var(--slate-bg);
+  --color-foreground: var(--slate-text);
+  --color-card: var(--slate-card);
+  --color-card-foreground: var(--slate-text);
+  --color-muted: var(--slate-muted);
+  --color-muted-foreground: var(--slate-text-muted);
+  --color-border: var(--slate-border);
+  --color-border-strong: var(--slate-border-strong);
+  --color-destructive: var(--red-solid);
+  --color-destructive-hover: var(--red-hover);
+  --color-on-destructive: var(--red-on);
+  --color-ring: var(--blue-solid);
+
+  /* Chart Colors */
   --chart-parking: #38BDF8;
   --chart-fines: #FB7185;
   --chart-grid: #222D3D;
+
+  /* Typography */
+  --font-sans: 'Atkinson Hyperlegible', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Spacing Scale */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 12px;
+  --space-lg: 16px;
+  --space-xl: 24px;
+  --space-2xl: 32px;
+
+  /* Radii & Dimensions */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --topbar-height: 60px;
+  --transition-fast: 140ms ease;
 }
 
 /* Base Reset */
@@ -747,12 +715,12 @@ select:disabled {
 
 .slot-zone-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
   gap: var(--space-sm);
 }
 
 .slot-tile {
-  min-height: 54px;
+  min-height: 64px;
   padding: 7px 9px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--color-border-strong);
@@ -784,7 +752,7 @@ select:disabled {
 
 .slot-tile-id {
   font-family: var(--font-mono);
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   opacity: 0.85;
 }
 
@@ -792,6 +760,14 @@ select:disabled {
   font-family: var(--font-mono);
   font-size: 0.8rem;
   font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.slot-tile-desc {
+  font-size: 0.72rem;
+  opacity: 0.9;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

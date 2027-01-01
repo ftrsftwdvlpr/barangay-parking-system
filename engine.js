@@ -280,6 +280,14 @@
     const next = ensureRollingCollections(state, timestamp);
     const plate = normalizePlate(input && input.plate);
     const vehicleType = input && input.vehicleType;
+    const vehicleModel =
+      typeof (input && input.vehicleModel) === 'string' && input.vehicleModel.trim()
+        ? input.vehicleModel.trim().slice(0, 60)
+        : 'Unspecified Model';
+    const vehicleColor =
+      typeof (input && input.vehicleColor) === 'string' && input.vehicleColor.trim()
+        ? input.vehicleColor.trim().slice(0, 32)
+        : 'Unspecified Color';
     const entryHour = Number(input && input.entryHour);
     const note = typeof (input && input.note) === 'string' ? input.note.trim().slice(0, 120) : '';
 
@@ -361,6 +369,8 @@
     const vehicle = {
       plate,
       vehicleType,
+      vehicleModel,
+      vehicleColor,
       slotId: chosenSlot,
       entryHour,
       baseFee: Number(zone.baseFee),
@@ -372,7 +382,7 @@
     next.activeVehicles.unshift(vehicle);
     appendActivity(
       next,
-      `Checked in ${plate} (${zone.label})`,
+      `Checked in ${plate} (${vehicleColor} ${vehicleModel})`,
       `Slot ${chosenSlot} · Entry ${formatHourLabel(entryHour)}`,
       `Slot ${chosenSlot}`,
       'info'
@@ -433,6 +443,8 @@
       id: ticketNumber,
       plate: vehicle.plate,
       vehicleType: vehicle.vehicleType,
+      vehicleModel: vehicle.vehicleModel || 'Unspecified Model',
+      vehicleColor: vehicle.vehicleColor || 'Unspecified Color',
       slotId: vehicle.slotId,
       entryHour: vehicle.entryHour,
       exitHour,
@@ -466,6 +478,14 @@
     const next = ensureRollingCollections(state, timestamp);
     const plate = normalizePlate(input && input.plate);
     const vehicleType = input && input.vehicleType;
+    const vehicleModel =
+      typeof (input && input.vehicleModel) === 'string' && input.vehicleModel.trim()
+        ? input.vehicleModel.trim().slice(0, 60)
+        : 'Unspecified Model';
+    const vehicleColor =
+      typeof (input && input.vehicleColor) === 'string' && input.vehicleColor.trim()
+        ? input.vehicleColor.trim().slice(0, 32)
+        : 'Unspecified Color';
     const location = typeof (input && input.location) === 'string' ? input.location.trim().slice(0, 120) : '';
     const offense = typeof (input && input.offense) === 'string' ? input.offense.trim().slice(0, 140) : '';
     const clamped = Boolean(input && input.clamped);
@@ -513,6 +533,8 @@
       id,
       plate,
       vehicleType,
+      vehicleModel,
+      vehicleColor,
       location,
       offense,
       clamped,
@@ -530,8 +552,8 @@
 
     appendActivity(
       next,
-      `${clamped ? 'Clamped' : 'Cited'} ${plate} at ${location}`,
-      `${offense} · Gate hold active`,
+      `${clamped ? 'Clamped' : 'Cited'} ${plate} (${vehicleColor} ${vehicleModel})`,
+      `${location} · Gate hold active`,
       `PHP ${violation.fine.toFixed(2)}`,
       'danger'
     );
@@ -850,10 +872,40 @@
       }
     }
 
+    const seedLookup = {
+      'MC-4821': { vehicleModel: 'Honda Click 125i', vehicleColor: 'Matte Black' },
+      'MC-7719': { vehicleModel: 'Yamaha NMAX', vehicleColor: 'Blue' },
+      'MC-3304': { vehicleModel: 'Suzuki Raider 150', vehicleColor: 'Red' },
+      'TRI-210': { vehicleModel: 'Honda TMX 125', vehicleColor: 'Silver' },
+      'TRI-418': { vehicleModel: 'Bajaj RE', vehicleColor: 'Blue' },
+      'NAA-4521': { vehicleModel: 'Toyota Vios', vehicleColor: 'White' },
+      'DAG-8832': { vehicleModel: 'Mitsubishi Xpander', vehicleColor: 'Gray' },
+      'NBC-2910': { vehicleModel: 'Toyota Innova', vehicleColor: 'Silver' },
+      'TRI-109': { vehicleModel: 'Kawasaki Barako', vehicleColor: 'Black' },
+      'MC-9120': { vehicleModel: 'Yamaha Mio i 125', vehicleColor: 'White' },
+      'CAE-6140': { vehicleModel: 'Honda Civic', vehicleColor: 'Black' },
+      'XTR-7741': { vehicleModel: 'Mitsubishi Mirage', vehicleColor: 'Red' },
+      'MC-6012': { vehicleModel: 'Honda Beat', vehicleColor: 'White' },
+      'NDG-3105': { vehicleModel: 'Toyota Fortuner', vehicleColor: 'Silver' }
+    };
+
+    function withVehicleSpec(item) {
+      const fallback = seedLookup[normalizePlate(item.plate)] || {};
+      const model =
+        typeof item.vehicleModel === 'string' && item.vehicleModel.trim()
+          ? item.vehicleModel.trim().slice(0, 60)
+          : fallback.vehicleModel || 'Unspecified Model';
+      const color =
+        typeof item.vehicleColor === 'string' && item.vehicleColor.trim()
+          ? item.vehicleColor.trim().slice(0, 32)
+          : fallback.vehicleColor || 'Unspecified Color';
+      return { ...item, vehicleModel: model, vehicleColor: color };
+    }
+
     const sanitized = ensureRollingCollections(
       {
         role: parsed.role,
-        theme: parsed.theme,
+        theme: 'dark',
         activeView: VALID_VIEWS.includes(parsed.activeView) ? parsed.activeView : 'overview',
         config: {
           barangayName:
@@ -870,9 +922,9 @@
             car: { ...DEFAULT_ZONES.car, ...parsed.config.zones.car }
           }
         },
-        activeVehicles: parsed.activeVehicles,
-        completedTickets: parsed.completedTickets,
-        violations: parsed.violations,
+        activeVehicles: parsed.activeVehicles.map(withVehicleSpec),
+        completedTickets: parsed.completedTickets.map(withVehicleSpec),
+        violations: parsed.violations.map(withVehicleSpec),
         dailyCollections: parsed.dailyCollections,
         activities: Array.isArray(parsed.activities) ? parsed.activities : []
       },
@@ -917,6 +969,8 @@
       t.id,
       t.plate,
       t.vehicleType,
+      t.vehicleModel || 'Unspecified Model',
+      t.vehicleColor || 'Unspecified Color',
       t.slotId,
       formatHourLabel(t.entryHour),
       formatHourLabel(t.exitHour),
@@ -932,6 +986,8 @@
         'Receipt ID',
         'Plate Number',
         'Vehicle Type',
+        'Vehicle Model',
+        'Vehicle Color',
         'Slot',
         'Entry Hour',
         'Exit Hour',
@@ -951,6 +1007,8 @@
       v.id,
       v.plate,
       v.vehicleType,
+      v.vehicleModel || 'Unspecified Model',
+      v.vehicleColor || 'Unspecified Color',
       v.location,
       v.offense,
       v.clamped ? 'Clamped' : v.wasClamped ? 'Released' : 'No Clamp',
@@ -966,6 +1024,8 @@
         'Citation ID',
         'Plate Number',
         'Vehicle Type',
+        'Vehicle Model',
+        'Vehicle Color',
         'Street / Purok',
         'Offense',
         'Clamp Status',
@@ -1019,6 +1079,8 @@
         {
           plate: 'MC-4821',
           vehicleType: 'motorcycle',
+          vehicleModel: 'Honda Click 125i',
+          vehicleColor: 'Matte Black',
           slotId: 'M01',
           entryHour: 8,
           baseFee: 15,
@@ -1029,6 +1091,8 @@
         {
           plate: 'MC-7719',
           vehicleType: 'motorcycle',
+          vehicleModel: 'Yamaha NMAX',
+          vehicleColor: 'Blue',
           slotId: 'M02',
           entryHour: 9,
           baseFee: 15,
@@ -1039,6 +1103,8 @@
         {
           plate: 'MC-3304',
           vehicleType: 'motorcycle',
+          vehicleModel: 'Suzuki Raider 150',
+          vehicleColor: 'Red',
           slotId: 'M03',
           entryHour: 11,
           baseFee: 15,
@@ -1049,6 +1115,8 @@
         {
           plate: 'TRI-210',
           vehicleType: 'tricycle',
+          vehicleModel: 'Honda TMX 125',
+          vehicleColor: 'Silver',
           slotId: 'T01',
           entryHour: 7,
           baseFee: 20,
@@ -1059,6 +1127,8 @@
         {
           plate: 'TRI-418',
           vehicleType: 'tricycle',
+          vehicleModel: 'Bajaj RE',
+          vehicleColor: 'Blue',
           slotId: 'T02',
           entryHour: 10,
           baseFee: 20,
@@ -1069,6 +1139,8 @@
         {
           plate: 'NAA-4521',
           vehicleType: 'car',
+          vehicleModel: 'Toyota Vios',
+          vehicleColor: 'White',
           slotId: 'C01',
           entryHour: 8,
           baseFee: 30,
@@ -1079,6 +1151,8 @@
         {
           plate: 'DAG-8832',
           vehicleType: 'car',
+          vehicleModel: 'Mitsubishi Xpander',
+          vehicleColor: 'Gray',
           slotId: 'C02',
           entryHour: 12,
           baseFee: 30,
@@ -1092,6 +1166,8 @@
           id: `PK-${compactDate}-104`,
           plate: 'NBC-2910',
           vehicleType: 'car',
+          vehicleModel: 'Toyota Innova',
+          vehicleColor: 'Silver',
           slotId: 'C03',
           entryHour: 7,
           exitHour: 12,
@@ -1106,6 +1182,8 @@
           id: `PK-${compactDate}-103`,
           plate: 'TRI-109',
           vehicleType: 'tricycle',
+          vehicleModel: 'Kawasaki Barako',
+          vehicleColor: 'Black',
           slotId: 'T03',
           entryHour: 6,
           exitHour: 11,
@@ -1120,6 +1198,8 @@
           id: `PK-${compactDate}-102`,
           plate: 'MC-9120',
           vehicleType: 'motorcycle',
+          vehicleModel: 'Yamaha Mio i 125',
+          vehicleColor: 'White',
           slotId: 'M04',
           entryHour: 6,
           exitHour: 10,
@@ -1134,6 +1214,8 @@
           id: `PK-${compactDate}-101`,
           plate: 'CAE-6140',
           vehicleType: 'car',
+          vehicleModel: 'Honda Civic',
+          vehicleColor: 'Black',
           slotId: 'C04',
           entryHour: 22,
           exitHour: 6,
@@ -1150,6 +1232,8 @@
           id: `VIO-${compactDate}-203`,
           plate: 'XTR-7741',
           vehicleType: 'car',
+          vehicleModel: 'Mitsubishi Mirage',
+          vehicleColor: 'Red',
           location: 'Mabini St. Corner Purok 2',
           offense: 'Wheel-clamped illegal parking (Barangay Ordinance)',
           clamped: true,
@@ -1165,6 +1249,8 @@
           id: `VIO-${compactDate}-202`,
           plate: 'MC-6012',
           vehicleType: 'motorcycle',
+          vehicleModel: 'Honda Beat',
+          vehicleColor: 'White',
           location: 'Sampaguita Alley, Purok 4',
           offense: 'Tight-street / Sidewalk obstruction (no clamp)',
           clamped: false,
@@ -1180,6 +1266,8 @@
           id: `VIO-${compactDate}-201`,
           plate: 'NDG-3105',
           vehicleType: 'car',
+          vehicleModel: 'Toyota Fortuner',
+          vehicleColor: 'Silver',
           location: 'Rizal St. Fire Hydrant Zone',
           offense: 'Wheel-clamped illegal parking (Barangay Ordinance)',
           clamped: false,
@@ -1195,28 +1283,28 @@
       activities: [
         {
           id: 'ACT-SEED-1',
-          title: 'Settled exit for NBC-2910 (C03)',
+          title: 'Settled exit for NBC-2910 (Silver Toyota Innova)',
           meta: `5 hrs · Receipt PK-${compactDate}-104`,
           amount: '+PHP 70.00',
           tone: 'success'
         },
         {
           id: 'ACT-SEED-2',
-          title: 'Clamped XTR-7741 at Mabini St. Corner Purok 2',
-          meta: 'Wheel-clamped illegal parking · Gate hold active',
+          title: 'Clamped XTR-7741 (Red Mitsubishi Mirage)',
+          meta: 'Mabini St. Corner Purok 2 · Gate hold active',
           amount: 'PHP 500.00',
           tone: 'danger'
         },
         {
           id: 'ACT-SEED-3',
-          title: `Settled VIO-${compactDate}-201 (NDG-3105)`,
+          title: `Settled VIO-${compactDate}-201 (Silver Toyota Fortuner)`,
           meta: 'Wheel clamp released · Gate hold cleared',
           amount: '+PHP 500.00',
           tone: 'success'
         },
         {
           id: 'ACT-SEED-4',
-          title: 'Checked in DAG-8832 (Car / SUV / Van)',
+          title: 'Checked in DAG-8832 (Gray Mitsubishi Xpander)',
           meta: 'Slot C02 · Entry 12:00',
           amount: 'Slot C02',
           tone: 'info'
