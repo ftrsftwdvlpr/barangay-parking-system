@@ -958,7 +958,7 @@ select:disabled {
 .chart-legend {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
   gap: var(--space-lg);
   margin-bottom: var(--space-md);
   font-size: 0.82rem;

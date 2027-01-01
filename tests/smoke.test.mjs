@@ -109,6 +109,13 @@ test('Finding #3b & #4 & #8: app.js escapes slotId/hours, guards corrupt storage
   assert.ok(appJs.includes('clearGateHoldAlert'), 'Missing stale gate hold alert cleanup helper in app.js');
 });
 
+test('index.html uses cache-busting query versions on styles.css, engine.js, and app.js', () => {
+  const html = readProjectFile('index.html');
+  assert.match(html, /href="styles\.css\?v=\d+"/);
+  assert.match(html, /src="engine\.js\?v=\d+"/);
+  assert.match(html, /src="app\.js\?v=\d+"/);
+});
+
 test('engine.js and app.js pass Node syntax checks', () => {
   for (const script of ['engine.js', 'app.js']) {
     execFileSync(process.execPath, ['--check', path.join(ROOT, script)], { stdio: 'pipe' });
