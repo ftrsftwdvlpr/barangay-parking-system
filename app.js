@@ -12,18 +12,9 @@
   }
 
   const VIEW_META = {
-    overview: {
-      eyebrow: 'Barangay Parking Operations',
-      title: 'Overview & Collections'
-    },
-    parking: {
-      eyebrow: 'Fixed-Capacity Lot Control',
-      title: 'Parking Lot & Gate'
-    },
-    violations: {
-      eyebrow: 'Tight-Street Ordinance Desk',
-      title: 'Street Violations & Clamping'
-    }
+    overview: { title: 'Overview' },
+    parking: { title: 'Parking Lot' },
+    violations: { title: 'Violations' }
   };
 
   const initialLoad = loadInitialState();
@@ -32,6 +23,7 @@
     collectionsMode: 'chart',
     zoneFilter: 'all',
     gateTab: 'checkin',
+    parkingListTab: 'active',
     selectedSlotId: '',
     blockedPlateForJump: '',
     violationFilter: 'active',
@@ -160,7 +152,7 @@
     const toggleBtn = document.getElementById('theme-toggle-btn');
     const toggleLabel = document.getElementById('theme-toggle-label');
     if (toggleBtn) toggleBtn.setAttribute('aria-pressed', String(isDark));
-    if (toggleLabel) toggleLabel.textContent = isDark ? 'Light Mode' : 'Dark Mode';
+    if (toggleLabel) toggleLabel.textContent = isDark ? 'Light' : 'Dark';
   }
 
   function closeMobileDrawer() {
@@ -206,9 +198,7 @@
       }
     });
 
-    const eyebrow = document.getElementById('topbar-eyebrow');
     const title = document.getElementById('topbar-title');
-    if (eyebrow) eyebrow.textContent = VIEW_META[viewName].eyebrow;
     if (title) title.textContent = VIEW_META[viewName].title;
 
     renderAll();
@@ -240,11 +230,32 @@
     }
   }
 
+  function switchParkingListTab(tabName) {
+    ui.parkingListTab = tabName === 'receipts' ? 'receipts' : 'active';
+    const isActive = ui.parkingListTab === 'active';
+
+    const activeBtn = document.getElementById('list-tab-active');
+    const receiptsBtn = document.getElementById('list-tab-receipts');
+    const activePanel = document.getElementById('list-panel-active');
+    const receiptsPanel = document.getElementById('list-panel-receipts');
+    const searchInput = document.getElementById('active-search');
+
+    if (activeBtn) {
+      activeBtn.classList.toggle('is-active', isActive);
+      activeBtn.setAttribute('aria-selected', String(isActive));
+    }
+    if (receiptsBtn) {
+      receiptsBtn.classList.toggle('is-active', !isActive);
+      receiptsBtn.setAttribute('aria-selected', String(!isActive));
+    }
+    if (activePanel) activePanel.hidden = !isActive;
+    if (receiptsPanel) receiptsPanel.hidden = isActive;
+    if (searchInput) searchInput.hidden = !isActive;
+  }
+
   function renderRoleState() {
     const isAdmin = state.role === 'Admin';
     const roleSelect = document.getElementById('role-select');
-    const rolePill = document.getElementById('topbar-role-pill');
-    const roleNote = document.getElementById('role-scope-note');
     const resetBtn = document.getElementById('reset-demo-btn');
     const readonlyNotice = document.getElementById('config-readonly-notice');
     const accessBadge = document.getElementById('config-access-badge');
@@ -252,19 +263,13 @@
     if (roleSelect && roleSelect.value !== state.role) {
       roleSelect.value = state.role;
     }
-    if (rolePill) rolePill.textContent = state.role;
-    if (roleNote) {
-      roleNote.textContent = isAdmin
-        ? 'Full access: lot check-in/out, clamping, tariffs, capacity, waivers, and backups.'
-        : 'Desk operations: check-in/out, clamping, fine settlements, and CSV exports.';
-    }
     if (resetBtn) {
       resetBtn.disabled = !isAdmin;
       resetBtn.title = isAdmin ? '' : 'Switch to Admin role to reset demo data';
     }
     if (readonlyNotice) readonlyNotice.hidden = isAdmin;
     if (accessBadge) {
-      accessBadge.textContent = isAdmin ? 'Admin Editable' : 'Read-Only Reference';
+      accessBadge.textContent = isAdmin ? 'Admin' : 'Read-Only';
       accessBadge.className = `status-badge ${isAdmin ? 'badge-info' : 'badge-warn'}`;
     }
 
@@ -305,7 +310,7 @@
     const brandName = document.getElementById('brand-name');
     const brandSubtitle = document.getElementById('brand-subtitle');
     if (brandName) brandName.textContent = state.config.barangayName;
-    if (brandSubtitle) brandSubtitle.textContent = state.config.districtLabel;
+    if (brandSubtitle) brandSubtitle.textContent = 'Parking Desk';
   }
 
   function renderOverview() {
@@ -335,19 +340,19 @@
 
     document.getElementById('kpi-occupancy').textContent = `${totalOccupied} / ${totalCap}`;
     document.getElementById('kpi-occupancy-meta').textContent =
-      `${pct}% full · M ${mOcc.occupied}/${mOcc.capacity} · T ${tOcc.occupied}/${tOcc.capacity} · C ${cOcc.occupied}/${cOcc.capacity}`;
+      `${pct}% · M ${mOcc.occupied}/${mOcc.capacity} · T ${tOcc.occupied}/${tOcc.capacity} · C ${cOcc.occupied}/${cOcc.capacity}`;
 
     document.getElementById('kpi-parking-today').textContent = formatPeso(todayBucket.parking);
     document.getElementById('kpi-parking-meta').textContent =
-      `${exitsToday} exit${exitsToday === 1 ? '' : 's'} settled today`;
+      `${exitsToday} exit${exitsToday === 1 ? '' : 's'}`;
 
     document.getElementById('kpi-fines-today').textContent = formatPeso(todayBucket.fines);
     document.getElementById('kpi-fines-meta').textContent =
-      `${finesSettledToday} citation${finesSettledToday === 1 ? '' : 's'} settled today`;
+      `${finesSettledToday} settled`;
 
     document.getElementById('kpi-active-holds').textContent = String(activeHolds.length);
     document.getElementById('kpi-active-holds-meta').textContent =
-      `${uniqueHeldPlates} plate${uniqueHeldPlates === 1 ? '' : 's'} blocked · ${clampedCount} clamped`;
+      `${uniqueHeldPlates} plate${uniqueHeldPlates === 1 ? '' : 's'} · ${clampedCount} clamped`;
 
     renderCollectionsVisual();
     renderRecentActivity();
@@ -372,7 +377,7 @@
     const svg = document.getElementById('collections-svg');
     const data = state.dailyCollections;
     const width = 640;
-    const height = 250;
+    const height = 230;
     const pad = { top: 20, right: 16, bottom: 38, left: 56 };
     const innerW = width - pad.left - pad.right;
     const innerH = height - pad.top - pad.bottom;
@@ -452,7 +457,7 @@
 
   function renderRecentActivity() {
     const list = document.getElementById('recent-activity-list');
-    const items = (state.activities || []).slice(0, 8);
+    const items = (state.activities || []).slice(0, 5);
     if (items.length === 0) {
       list.innerHTML = '<li class="activity-item"><span class="activity-meta">No activity logged yet.</span></li>';
       return;
@@ -600,7 +605,6 @@
                 <button type="button" class="slot-tile is-occupied ${selected ? 'is-selected' : ''}" data-slot-id="${safeSlotId}" data-slot-type="${escapeHtml(type)}" data-slot-plate="${escapeHtml(parked.plate)}" aria-label="Slot ${safeSlotId}, occupied by ${escapeHtml(parked.plate)}, entered at ${engine.formatHourLabel(parked.entryHour)}. Click to settle exit.">
                   <span class="slot-tile-id">${safeSlotId}</span>
                   <span class="slot-tile-main">${escapeHtml(parked.plate)}</span>
-                  <span class="slot-tile-sub">In ${engine.formatHourLabel(parked.entryHour)}</span>
                 </button>
               `;
             }
@@ -608,7 +612,6 @@
               <button type="button" class="slot-tile ${selected ? 'is-selected' : ''}" data-slot-id="${safeSlotId}" data-slot-type="${escapeHtml(type)}" aria-label="Slot ${safeSlotId}, open. Click to select for check-in.">
                 <span class="slot-tile-id">${safeSlotId}</span>
                 <span class="slot-tile-main">Open</span>
-                <span class="slot-tile-sub">${escapeHtml(zone.shortLabel)} · ${formatPeso(zone.baseFee)}</span>
               </button>
             `;
           })
@@ -644,7 +647,7 @@
       );
     });
 
-    countLabel.textContent = `${rows.length} vehicle${rows.length === 1 ? '' : 's'} shown (${state.activeVehicles.length} total inside lot)`;
+    countLabel.textContent = `${rows.length} of ${state.activeVehicles.length} parked`;
 
     if (rows.length === 0) {
       tbody.innerHTML = '<tr><td colspan="5" class="empty-cell">No currently parked vehicles match this filter.</td></tr>';
@@ -815,7 +818,7 @@
     });
 
     const totalActive = state.violations.filter((v) => v.status === 'active').length;
-    countLabel.textContent = `${filtered.length} shown · ${totalActive} active gate hold${totalActive === 1 ? '' : 's'}`;
+    countLabel.textContent = `${filtered.length} shown · ${totalActive} active hold${totalActive === 1 ? '' : 's'}`;
 
     if (filtered.length === 0) {
       tbody.innerHTML = `<tr><td colspan="5" class="empty-cell">${
@@ -832,12 +835,12 @@
         let statusBadge = '';
         if (v.status === 'active') {
           statusBadge = v.clamped
-            ? '<span class="status-badge badge-danger">CLAMPED · HOLD</span>'
-            : '<span class="status-badge badge-warn">CITATION · HOLD</span>';
+            ? '<span class="status-badge badge-danger">Clamped</span>'
+            : '<span class="status-badge badge-warn">Unpaid</span>';
         } else if (v.status === 'settled') {
-          statusBadge = '<span class="status-badge badge-success">SETTLED</span>';
+          statusBadge = '<span class="status-badge badge-success">Paid</span>';
         } else {
-          statusBadge = '<span class="status-badge badge-info">WAIVED</span>';
+          statusBadge = '<span class="status-badge badge-info">Waived</span>';
         }
 
         const extraDetail =
@@ -1172,9 +1175,11 @@
       reader.readAsText(file);
     });
 
-    // Gate tabs
+    // Gate tabs & parking list tabs
     document.getElementById('tab-checkin').addEventListener('click', () => switchGateTab('checkin'));
     document.getElementById('tab-exit').addEventListener('click', () => switchGateTab('exit'));
+    document.getElementById('list-tab-active').addEventListener('click', () => switchParkingListTab('active'));
+    document.getElementById('list-tab-receipts').addEventListener('click', () => switchParkingListTab('receipts'));
 
     // Zone filter pills
     document.getElementById('zone-filter-strip').addEventListener('click', (e) => {

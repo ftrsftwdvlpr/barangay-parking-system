@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Barangay Parking Lot &amp; Tight-Street Enforcement System</title>
+  <title>Barangay Parking System</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fira+Code:wght@500;600&display=swap" rel="stylesheet">
@@ -15,28 +15,27 @@
   <div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
 
   <div class="app-shell">
-    <!-- Sidebar Navigation Rail -->
+    <!-- Sidebar -->
     <aside id="sidebar" class="sidebar" aria-label="Primary navigation">
       <div class="sidebar-brand">
         <div class="brand-emblem" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <rect x="3" y="3" width="18" height="18" rx="3"></rect>
             <path d="M9 17V7h4a3 3 0 0 1 0 6H9"></path>
           </svg>
         </div>
         <div class="brand-text">
           <span class="brand-title" id="brand-name">Barangay San Isidro</span>
-          <span class="brand-subtitle" id="brand-subtitle">Parking &amp; Enforcement</span>
+          <span class="brand-subtitle" id="brand-subtitle">Parking Desk</span>
         </div>
         <button type="button" id="sidebar-close-btn" class="icon-btn sidebar-close-btn" aria-label="Close navigation menu">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <line x1="18" y1="6" x2="6" y2="18"></line>
             <line x1="6" y1="6" x2="18" y2="18"></line>
           </svg>
         </button>
       </div>
 
-      <div class="sidebar-section-label">Operations</div>
       <nav class="sidebar-nav" aria-label="Desk sections">
         <button type="button" class="nav-item is-active" data-view="overview" aria-current="page">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -54,7 +53,7 @@
             <circle cx="7.5" cy="17.5" r="2.5"></circle>
             <circle cx="16.5" cy="17.5" r="2.5"></circle>
           </svg>
-          <span>Parking Lot &amp; Gate</span>
+          <span>Parking Lot</span>
           <span class="nav-badge" id="nav-badge-parking">0/30</span>
         </button>
 
@@ -64,33 +63,27 @@
             <line x1="12" y1="8" x2="12" y2="12"></line>
             <line x1="12" y1="16" x2="12.01" y2="16"></line>
           </svg>
-          <span>Violations &amp; Clamping</span>
+          <span>Violations</span>
           <span class="nav-badge" id="nav-badge-holds">0</span>
         </button>
       </nav>
 
       <div class="sidebar-footer">
-        <div class="role-card">
-          <div class="role-card-header">
-            <span class="role-dot" aria-hidden="true"></span>
-            <label for="role-select" class="role-card-label">Active Staff Role</label>
-          </div>
+        <div class="field-group">
+          <label for="role-select" class="sidebar-label">Staff Role</label>
           <select id="role-select" class="select-control" aria-label="Switch staff role">
             <option value="Admin">Admin</option>
             <option value="Gate Attendant">Gate Attendant</option>
           </select>
-          <p class="role-scope-note" id="role-scope-note">
-            Full access: lot check-in/out, clamping, tariffs, capacity, waivers, and backups.
-          </p>
         </div>
 
         <button type="button" id="reset-demo-btn" class="btn btn-outline btn-sm btn-full">
-          Reset Demo Data
+          Reset Demo
         </button>
       </div>
     </aside>
 
-    <!-- Main Workspace Column -->
+    <!-- Main Column -->
     <div class="main-column">
       <header class="topbar">
         <div class="topbar-left">
@@ -101,19 +94,15 @@
               <line x1="3" y1="18" x2="21" y2="18"></line>
             </svg>
           </button>
-          <div>
-            <p class="topbar-eyebrow" id="topbar-eyebrow">Barangay Parking Operations</p>
-            <h1 class="topbar-title" id="topbar-title">Overview &amp; Collections</h1>
-          </div>
+          <h1 class="topbar-title" id="topbar-title">Overview</h1>
         </div>
 
         <div class="topbar-actions">
-          <span class="role-pill" id="topbar-role-pill">Admin</span>
           <button type="button" id="theme-toggle-btn" class="btn btn-outline btn-sm" aria-pressed="true">
-            <span id="theme-toggle-label">Light Mode</span>
+            <span id="theme-toggle-label">Light</span>
           </button>
           <button type="button" id="quick-checkin-btn" class="btn btn-primary btn-sm">
-            Check In Vehicle
+            Check In
           </button>
         </div>
       </header>
@@ -121,63 +110,56 @@
       <main id="main-content" class="workspace" tabindex="-1">
         <div id="storage-recovery-banner" class="notice-banner" role="alert" hidden>
           <div class="notice-content">
-            <strong>Saved browser data could not be loaded</strong>
-            <span id="storage-recovery-message">Your previous data was preserved under a backup key and sample data is shown until you save or restore a backup.</span>
+            <strong>Saved data could not be loaded</strong>
+            <span id="storage-recovery-message">Previous data was backed up locally. Sample data is shown until you save or import a backup.</span>
           </div>
           <button type="button" id="storage-recovery-dismiss-btn" class="btn btn-outline btn-sm">Dismiss</button>
         </div>
 
         <!-- ================================================================
-             VIEW 1: OVERVIEW & COLLECTIONS
+             VIEW 1: OVERVIEW
              ================================================================ -->
         <section id="view-overview" class="view-section" aria-labelledby="topbar-title">
-          <!-- 4-Cell KPI Ledger Strip -->
-          <div class="ledger-strip" aria-label="Daily parking and enforcement summary">
+          <div class="ledger-strip" aria-label="Daily summary">
             <div class="ledger-cell">
-              <span class="ledger-label">Lot Occupancy</span>
+              <span class="ledger-label">Occupancy</span>
               <span class="ledger-value mono" id="kpi-occupancy">0 / 30</span>
-              <span class="ledger-meta" id="kpi-occupancy-meta">0% full · M 0 · T 0 · C 0</span>
+              <span class="ledger-meta" id="kpi-occupancy-meta">M 0 · T 0 · C 0</span>
             </div>
             <div class="ledger-cell">
-              <span class="ledger-label">Parking Fees (Today)</span>
-              <span class="ledger-value mono" id="kpi-parking-today">PHP 0.00</span>
-              <span class="ledger-meta" id="kpi-parking-meta">0 exits settled today</span>
+              <span class="ledger-label">Parking Today</span>
+              <span class="ledger-value mono" id="kpi-parking-today">₱0.00</span>
+              <span class="ledger-meta" id="kpi-parking-meta">0 exits</span>
             </div>
             <div class="ledger-cell">
-              <span class="ledger-label">Violation Fines (Today)</span>
-              <span class="ledger-value mono" id="kpi-fines-today">PHP 0.00</span>
-              <span class="ledger-meta" id="kpi-fines-meta">0 citations settled today</span>
+              <span class="ledger-label">Fines Today</span>
+              <span class="ledger-value mono" id="kpi-fines-today">₱0.00</span>
+              <span class="ledger-meta" id="kpi-fines-meta">0 settled</span>
             </div>
             <div class="ledger-cell">
-              <span class="ledger-label">Active Holds / Clamps</span>
+              <span class="ledger-label">Active Holds</span>
               <span class="ledger-value mono" id="kpi-active-holds">0</span>
-              <span class="ledger-meta" id="kpi-active-holds-meta">0 plates blocked at gate</span>
+              <span class="ledger-meta" id="kpi-active-holds-meta">0 clamped</span>
             </div>
           </div>
 
-          <!-- Revenue Ledger + Recent Events -->
-          <div class="grid-asymmetric">
+          <div class="grid-overview">
             <article class="panel">
               <div class="panel-header panel-header-wrap">
-                <div>
-                  <h2 class="panel-title">7-Day Revenue Ledger</h2>
-                  <p class="panel-subtitle">Daily barangay lot parking fees vs. tight-street violation fines (rolling calendar dates)</p>
-                </div>
-                <div class="toolbar-controls">
-                  <div class="segmented-control" role="group" aria-label="Revenue display format">
-                    <button type="button" id="chart-view-btn" class="segment-btn is-active" aria-pressed="true">Chart</button>
-                    <button type="button" id="table-view-btn" class="segment-btn" aria-pressed="false">Table</button>
-                  </div>
+                <h2 class="panel-title">7-Day Collections</h2>
+                <div class="segmented-control" role="group" aria-label="Revenue view">
+                  <button type="button" id="chart-view-btn" class="segment-btn is-active" aria-pressed="true">Chart</button>
+                  <button type="button" id="table-view-btn" class="segment-btn" aria-pressed="false">Table</button>
                 </div>
               </div>
 
               <div class="chart-legend" aria-hidden="true">
-                <span class="legend-item"><span class="legend-swatch swatch-parking-solid"></span> Parking Fees</span>
-                <span class="legend-item"><span class="legend-swatch swatch-fines-hatched"></span> Violation / Clamp Fines</span>
+                <span class="legend-item"><span class="legend-swatch swatch-parking-solid"></span> Parking</span>
+                <span class="legend-item"><span class="legend-swatch swatch-fines-hatched"></span> Fines</span>
               </div>
 
               <div id="collections-chart-wrap">
-                <svg id="collections-svg" class="collections-svg" viewBox="0 0 640 250" role="img" aria-label="7-day parking fees and violation fines bar chart"></svg>
+                <svg id="collections-svg" class="collections-svg" viewBox="0 0 640 230" role="img" aria-label="7-day parking fees and violation fines bar chart"></svg>
               </div>
 
               <div id="collections-table-wrap" class="table-wrap" hidden>
@@ -186,9 +168,9 @@
                     <tr>
                       <th scope="col">Date</th>
                       <th scope="col">Day</th>
-                      <th scope="col" class="num">Parking Fees</th>
-                      <th scope="col" class="num">Violation Fines</th>
-                      <th scope="col" class="num">Daily Total</th>
+                      <th scope="col" class="num">Parking</th>
+                      <th scope="col" class="num">Fines</th>
+                      <th scope="col" class="num">Total</th>
                     </tr>
                   </thead>
                   <tbody id="collections-table-body"></tbody>
@@ -196,168 +178,165 @@
               </div>
 
               <div class="export-bar">
-                <span class="export-bar-label">CSV Exports (Excel UTF-8):</span>
+                <span class="export-bar-label">CSV</span>
                 <div class="toolbar-controls">
-                  <button type="button" id="export-summary-csv-btn" class="btn btn-outline btn-sm">7-Day Summary CSV</button>
-                  <button type="button" id="export-parking-csv-btn" class="btn btn-outline btn-sm">Parking Log CSV</button>
-                  <button type="button" id="export-violations-csv-btn" class="btn btn-outline btn-sm">Violations CSV</button>
+                  <button type="button" id="export-summary-csv-btn" class="btn btn-outline btn-sm">Summary</button>
+                  <button type="button" id="export-parking-csv-btn" class="btn btn-outline btn-sm">Parking Log</button>
+                  <button type="button" id="export-violations-csv-btn" class="btn btn-outline btn-sm">Violations</button>
                 </div>
               </div>
             </article>
 
             <article class="panel">
               <div class="panel-header">
-                <div>
-                  <h2 class="panel-title">Recent Gate &amp; Enforcement Events</h2>
-                  <p class="panel-subtitle">Chronological lot entries, exits, clamps, and fine releases</p>
-                </div>
+                <h2 class="panel-title">Recent Activity</h2>
               </div>
               <ul id="recent-activity-list" class="activity-list"></ul>
             </article>
           </div>
 
-          <!-- Admin Lot Capacity, Tariffs & Backup Panel -->
-          <article class="panel mt-lg" aria-labelledby="admin-config-heading">
-            <div class="panel-header panel-header-wrap">
-              <div>
-                <h2 class="panel-title" id="admin-config-heading">Lot Capacities, Vehicle Tariffs &amp; Data Backup</h2>
-                <p class="panel-subtitle">Rate changes apply only to new check-ins; already-parked vehicles keep their entry rate.</p>
+          <!-- Collapsible Lot Settings & Backup -->
+          <details id="settings-disclosure" class="panel disclosure-panel">
+            <summary class="disclosure-summary">
+              <span class="panel-title" id="admin-config-heading">Lot Settings &amp; Backup</span>
+              <span class="disclosure-meta">
+                <span class="status-badge badge-info" id="config-access-badge">Admin</span>
+                <span class="disclosure-chevron" aria-hidden="true">Expand</span>
+              </span>
+            </summary>
+
+            <div class="disclosure-body">
+              <div id="config-readonly-notice" class="notice-banner" hidden>
+                <div class="notice-content">
+                  <strong>Read-only (Gate Attendant)</strong>
+                  <span>Switch to Admin to change slots, rates, or backups.</span>
+                </div>
               </div>
-              <span class="status-badge badge-info" id="config-access-badge">Admin Editable</span>
+
+              <div id="config-error-summary" class="error-summary" tabindex="-1" role="alert" hidden></div>
+
+              <form id="config-form" class="form-stack" novalidate>
+                <div class="zone-config-grid">
+                  <fieldset class="zone-config-card">
+                    <legend class="zone-config-title">Motorcycle (M)</legend>
+                    <div class="field-row">
+                      <div class="field-group">
+                        <label for="cfg-motorcycle-slots" class="field-label">Slots</label>
+                        <input type="number" id="cfg-motorcycle-slots" class="input-control mono" min="1" max="99" step="1" required>
+                      </div>
+                      <div class="field-group">
+                        <label for="cfg-motorcycle-base" class="field-label">1st Hr (₱)</label>
+                        <input type="number" id="cfg-motorcycle-base" class="input-control mono" min="0" max="10000" step="1" required>
+                      </div>
+                    </div>
+                    <div class="field-group">
+                      <label for="cfg-motorcycle-extra" class="field-label">Next Hr (₱)</label>
+                      <input type="number" id="cfg-motorcycle-extra" class="input-control mono" min="0" max="10000" step="1" required>
+                    </div>
+                  </fieldset>
+
+                  <fieldset class="zone-config-card">
+                    <legend class="zone-config-title">Tricycle (T)</legend>
+                    <div class="field-row">
+                      <div class="field-group">
+                        <label for="cfg-tricycle-slots" class="field-label">Slots</label>
+                        <input type="number" id="cfg-tricycle-slots" class="input-control mono" min="1" max="99" step="1" required>
+                      </div>
+                      <div class="field-group">
+                        <label for="cfg-tricycle-base" class="field-label">1st Hr (₱)</label>
+                        <input type="number" id="cfg-tricycle-base" class="input-control mono" min="0" max="10000" step="1" required>
+                      </div>
+                    </div>
+                    <div class="field-group">
+                      <label for="cfg-tricycle-extra" class="field-label">Next Hr (₱)</label>
+                      <input type="number" id="cfg-tricycle-extra" class="input-control mono" min="0" max="10000" step="1" required>
+                    </div>
+                  </fieldset>
+
+                  <fieldset class="zone-config-card">
+                    <legend class="zone-config-title">Car / Van (C)</legend>
+                    <div class="field-row">
+                      <div class="field-group">
+                        <label for="cfg-car-slots" class="field-label">Slots</label>
+                        <input type="number" id="cfg-car-slots" class="input-control mono" min="1" max="99" step="1" required>
+                      </div>
+                      <div class="field-group">
+                        <label for="cfg-car-base" class="field-label">1st Hr (₱)</label>
+                        <input type="number" id="cfg-car-base" class="input-control mono" min="0" max="10000" step="1" required>
+                      </div>
+                    </div>
+                    <div class="field-group">
+                      <label for="cfg-car-extra" class="field-label">Next Hr (₱)</label>
+                      <input type="number" id="cfg-car-extra" class="input-control mono" min="0" max="10000" step="1" required>
+                    </div>
+                  </fieldset>
+                </div>
+
+                <div class="form-actions">
+                  <button type="submit" id="config-save-btn" class="btn btn-primary">Save Settings</button>
+                  <button type="button" id="backup-export-btn" class="btn btn-outline">Export JSON</button>
+                  <button type="button" id="backup-restore-btn" class="btn btn-outline">Import JSON</button>
+                  <input type="file" id="backup-file-input" accept="application/json,.json" hidden>
+                </div>
+              </form>
+
+              <div id="config-feedback" class="inline-feedback" hidden></div>
+              <div id="backup-feedback" class="inline-feedback" hidden></div>
             </div>
-
-            <div id="config-readonly-notice" class="notice-banner" hidden>
-              <div class="notice-content">
-                <strong>Read-only reference (Gate Attendant)</strong>
-                <span>Switch to Admin role to edit zone slot counts, adjust vehicle fees, or export/restore JSON backups.</span>
-              </div>
-            </div>
-
-            <div id="config-error-summary" class="error-summary" tabindex="-1" role="alert" hidden></div>
-
-            <form id="config-form" class="form-stack" novalidate>
-              <div class="zone-config-grid">
-                <fieldset class="zone-config-card">
-                  <legend class="zone-config-title">Motorcycle Zone (M01+)</legend>
-                  <div class="field-row">
-                    <div class="field-group">
-                      <label for="cfg-motorcycle-slots" class="field-label">Slots</label>
-                      <input type="number" id="cfg-motorcycle-slots" class="input-control mono" min="1" max="99" step="1" required>
-                    </div>
-                    <div class="field-group">
-                      <label for="cfg-motorcycle-base" class="field-label">1st Hr (PHP)</label>
-                      <input type="number" id="cfg-motorcycle-base" class="input-control mono" min="0" max="10000" step="1" required>
-                    </div>
-                  </div>
-                  <div class="field-group">
-                    <label for="cfg-motorcycle-extra" class="field-label">Additional Hour (PHP)</label>
-                    <input type="number" id="cfg-motorcycle-extra" class="input-control mono" min="0" max="10000" step="1" required>
-                  </div>
-                </fieldset>
-
-                <fieldset class="zone-config-card">
-                  <legend class="zone-config-title">Tricycle / E-Bike Zone (T01+)</legend>
-                  <div class="field-row">
-                    <div class="field-group">
-                      <label for="cfg-tricycle-slots" class="field-label">Slots</label>
-                      <input type="number" id="cfg-tricycle-slots" class="input-control mono" min="1" max="99" step="1" required>
-                    </div>
-                    <div class="field-group">
-                      <label for="cfg-tricycle-base" class="field-label">1st Hr (PHP)</label>
-                      <input type="number" id="cfg-tricycle-base" class="input-control mono" min="0" max="10000" step="1" required>
-                    </div>
-                  </div>
-                  <div class="field-group">
-                    <label for="cfg-tricycle-extra" class="field-label">Additional Hour (PHP)</label>
-                    <input type="number" id="cfg-tricycle-extra" class="input-control mono" min="0" max="10000" step="1" required>
-                  </div>
-                </fieldset>
-
-                <fieldset class="zone-config-card">
-                  <legend class="zone-config-title">Car / SUV / Van Zone (C01+)</legend>
-                  <div class="field-row">
-                    <div class="field-group">
-                      <label for="cfg-car-slots" class="field-label">Slots</label>
-                      <input type="number" id="cfg-car-slots" class="input-control mono" min="1" max="99" step="1" required>
-                    </div>
-                    <div class="field-group">
-                      <label for="cfg-car-base" class="field-label">1st Hr (PHP)</label>
-                      <input type="number" id="cfg-car-base" class="input-control mono" min="0" max="10000" step="1" required>
-                    </div>
-                  </div>
-                  <div class="field-group">
-                    <label for="cfg-car-extra" class="field-label">Additional Hour (PHP)</label>
-                    <input type="number" id="cfg-car-extra" class="input-control mono" min="0" max="10000" step="1" required>
-                  </div>
-                </fieldset>
-              </div>
-
-              <div class="form-actions">
-                <button type="submit" id="config-save-btn" class="btn btn-primary">Save Lot &amp; Tariff Settings</button>
-                <button type="button" id="backup-export-btn" class="btn btn-outline">Export JSON Backup</button>
-                <button type="button" id="backup-restore-btn" class="btn btn-outline">Restore JSON Backup</button>
-                <input type="file" id="backup-file-input" accept="application/json,.json" hidden>
-              </div>
-            </form>
-
-            <div id="config-feedback" class="inline-feedback" hidden></div>
-            <div id="backup-feedback" class="inline-feedback" hidden></div>
-          </article>
+          </details>
         </section>
 
         <!-- ================================================================
-             VIEW 2: PARKING LOT & GATE
+             VIEW 2: PARKING LOT
              ================================================================ -->
-        <section id="view-parking" class="view-section" hidden aria-label="Parking lot and gate operations">
-          <!-- Zone Availability Filter Strip -->
-          <div id="zone-filter-strip" class="zone-filter-strip" role="group" aria-label="Filter lot slots by vehicle zone"></div>
+        <section id="view-parking" class="view-section" hidden aria-label="Parking lot operations">
+          <div id="zone-filter-strip" class="zone-filter-strip" role="group" aria-label="Filter by zone"></div>
 
-          <div class="grid-parking">
-            <!-- Left Panel: Gate Check-In & Exit Settlement -->
+          <div class="grid-desk">
+            <!-- Left: Gate Form -->
             <article class="panel">
-              <div class="tab-bar tab-bar-2" role="tablist" aria-label="Gate actions">
+              <div class="tab-bar" role="tablist" aria-label="Gate actions">
                 <button type="button" id="tab-checkin" class="tab-btn is-active" role="tab" aria-selected="true" aria-controls="panel-checkin">
-                  Check In Vehicle
+                  Check In
                 </button>
                 <button type="button" id="tab-exit" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-exit">
                   Exit &amp; Pay
                 </button>
               </div>
 
-              <!-- TAB 1: CHECK IN -->
+              <!-- Check In -->
               <div id="panel-checkin" role="tabpanel" aria-labelledby="tab-checkin">
                 <div id="checkin-error-summary" class="error-summary" tabindex="-1" role="alert" hidden></div>
 
                 <div id="checkin-hold-alert" class="hold-alert-box" role="alert" tabindex="-1" hidden>
                   <div class="hold-alert-header">
-                    <span class="status-badge badge-danger">GATE ENTRY BLOCKED</span>
-                    <strong id="checkin-hold-title">Unpaid Street Violation Hold</strong>
+                    <span class="status-badge badge-danger">Gate Blocked</span>
+                    <strong id="checkin-hold-title">Unpaid Hold</strong>
                   </div>
                   <p id="checkin-hold-details" class="hold-alert-body"></p>
                   <button type="button" id="checkin-open-hold-btn" class="btn btn-destructive btn-sm">
-                    Open Violation &amp; Settle
+                    Open Violation
                   </button>
                 </div>
 
                 <form id="checkin-form" class="form-stack" novalidate>
                   <div class="field-group">
                     <label for="checkin-plate" class="field-label">Plate Number</label>
-                    <input type="text" id="checkin-plate" class="input-control mono uppercase" placeholder="e.g. ABC-1234 or MC-4821" autocomplete="off" required>
-                    <span class="field-hint">Automatically uppercased and checked against active clamping holds.</span>
+                    <input type="text" id="checkin-plate" class="input-control mono uppercase" placeholder="ABC-1234" autocomplete="off" required>
                   </div>
 
                   <div class="field-row">
                     <div class="field-group">
-                      <label for="checkin-type" class="field-label">Vehicle Type</label>
+                      <label for="checkin-type" class="field-label">Vehicle</label>
                       <select id="checkin-type" class="select-control" required>
                         <option value="motorcycle">Motorcycle</option>
-                        <option value="tricycle">Tricycle / E-Bike</option>
-                        <option value="car">Car / SUV / Van</option>
+                        <option value="tricycle">Tricycle</option>
+                        <option value="car">Car / Van</option>
                       </select>
                     </div>
 
                     <div class="field-group">
-                      <label for="checkin-slot" class="field-label">Assigned Slot</label>
+                      <label for="checkin-slot" class="field-label">Slot</label>
                       <select id="checkin-slot" class="select-control mono"></select>
                     </div>
                   </div>
@@ -369,35 +348,35 @@
                     </div>
 
                     <div class="field-group">
-                      <label for="checkin-note" class="field-label">Driver Note (Optional)</label>
-                      <input type="text" id="checkin-note" class="input-control" placeholder="e.g. Purok 2 resident" maxlength="120">
+                      <label for="checkin-note" class="field-label">Note (Optional)</label>
+                      <input type="text" id="checkin-note" class="input-control" placeholder="Purok 2" maxlength="120">
                     </div>
                   </div>
 
                   <div class="fee-preview" id="checkin-rate-preview">
                     <div class="fee-preview-row">
-                      <span>Zone Tariff Locked at Entry</span>
-                      <strong class="mono" id="checkin-tariff-label">PHP 15.00 + PHP 5.00/hr</strong>
+                      <span>Rate</span>
+                      <strong class="mono" id="checkin-tariff-label">₱15.00 + ₱5.00/hr</strong>
                     </div>
                   </div>
 
                   <button type="submit" id="checkin-submit-btn" class="btn btn-primary btn-full">
-                    Admit Vehicle &amp; Assign Slot
+                    Check In
                   </button>
                 </form>
 
                 <div id="checkin-feedback" class="inline-feedback" hidden></div>
               </div>
 
-              <!-- TAB 2: EXIT & PAY -->
+              <!-- Exit & Pay -->
               <div id="panel-exit" role="tabpanel" aria-labelledby="tab-exit" hidden>
                 <div id="exit-error-summary" class="error-summary" tabindex="-1" role="alert" hidden></div>
 
                 <form id="exit-form" class="form-stack" novalidate>
                   <div class="field-group">
-                    <label for="exit-plate" class="field-label">Parked Vehicle Plate</label>
-                    <input type="text" id="exit-plate" class="input-control mono uppercase" placeholder="Click an occupied slot or type plate" autocomplete="off" required>
-                    <div id="exit-vehicle-meta" class="lookup-pill">Select any occupied slot on the right to prefill exit details.</div>
+                    <label for="exit-plate" class="field-label">Plate Number</label>
+                    <input type="text" id="exit-plate" class="input-control mono uppercase" placeholder="Click a slot or type plate" autocomplete="off" required>
+                    <div id="exit-vehicle-meta" class="lookup-pill">Select an occupied slot to prefill.</div>
                   </div>
 
                   <div class="field-row">
@@ -409,28 +388,28 @@
                     <div class="field-group field-group-bottom">
                       <label class="checkbox-row">
                         <input type="checkbox" id="exit-overnight" class="checkbox-control">
-                        <span>Overnight stay (past midnight)</span>
+                        <span>Overnight</span>
                       </label>
                     </div>
                   </div>
 
                   <div id="exit-fee-preview" class="fee-preview">
                     <div class="fee-preview-row">
-                      <span>Duration</span>
+                      <span>Stay</span>
                       <strong class="mono" id="exit-preview-hours">--</strong>
                     </div>
                     <div class="fee-preview-row">
-                      <span>Rate Formula</span>
+                      <span>Formula</span>
                       <span class="mono" id="exit-preview-formula">--</span>
                     </div>
                     <div class="fee-preview-row">
-                      <span>Total Amount Due</span>
-                      <strong class="mono fee-highlight" id="exit-preview-total">PHP 0.00</strong>
+                      <span>Total Due</span>
+                      <strong class="mono fee-highlight" id="exit-preview-total">₱0.00</strong>
                     </div>
                   </div>
 
                   <button type="submit" id="exit-submit-btn" class="btn btn-primary btn-full">
-                    Settle &amp; Issue Receipt
+                    Settle &amp; Receipt
                   </button>
                 </form>
 
@@ -438,14 +417,11 @@
               </div>
             </article>
 
-            <!-- Right Panel: Interactive Slot Grid + Active Parked Table -->
+            <!-- Right: Slot Map + Tabbed Parked/Receipts -->
             <div class="stack-col">
               <article class="panel">
                 <div class="panel-header panel-header-wrap">
-                  <div>
-                    <h2 class="panel-title">Parking Lot Slot Map</h2>
-                    <p class="panel-subtitle">Click an Open slot to prefill Check In; click an Occupied slot to settle Exit &amp; Pay.</p>
-                  </div>
+                  <h2 class="panel-title">Lot Slots</h2>
                   <div class="slot-legend" aria-hidden="true">
                     <span class="slot-legend-item"><span class="slot-dot slot-dot-open"></span> Open</span>
                     <span class="slot-legend-item"><span class="slot-dot slot-dot-occupied"></span> Occupied</span>
@@ -456,48 +432,50 @@
 
               <article class="panel">
                 <div class="panel-header panel-header-wrap">
-                  <div>
-                    <h2 class="panel-title">Currently Parked Vehicles</h2>
-                    <p class="panel-subtitle" id="active-count-label">0 vehicles inside lot</p>
+                  <div class="segmented-control" role="tablist" aria-label="Parking lists">
+                    <button type="button" id="list-tab-active" class="segment-btn is-active" role="tab" aria-selected="true" aria-controls="list-panel-active">
+                      Parked Now
+                    </button>
+                    <button type="button" id="list-tab-receipts" class="segment-btn" role="tab" aria-selected="false" aria-controls="list-panel-receipts">
+                      Receipts
+                    </button>
                   </div>
-                  <input type="search" id="active-search" class="input-control input-sm search-input" placeholder="Filter by plate, slot, or note..." aria-label="Filter currently parked vehicles">
+                  <input type="search" id="active-search" class="input-control input-sm search-input" placeholder="Filter plate or slot..." aria-label="Filter parked vehicles">
                 </div>
-                <div class="table-wrap">
-                  <table class="data-table data-table-responsive">
-                    <thead>
-                      <tr>
-                        <th scope="col">Plate</th>
-                        <th scope="col">Zone / Slot</th>
-                        <th scope="col">Entry</th>
-                        <th scope="col">Rate Snapshot</th>
-                        <th scope="col" class="actions-col">Action</th>
-                      </tr>
-                    </thead>
-                    <tbody id="active-vehicles-tbody"></tbody>
-                  </table>
-                </div>
-              </article>
 
-              <article class="panel">
-                <div class="panel-header">
-                  <div>
-                    <h2 class="panel-title">Settled Parking Receipts</h2>
-                    <p class="panel-subtitle">Append-only exit log (click Receipt to view or print)</p>
+                <div id="list-panel-active" role="tabpanel" aria-labelledby="list-tab-active">
+                  <p class="list-count" id="active-count-label">0 parked</p>
+                  <div class="table-wrap">
+                    <table class="data-table data-table-responsive">
+                      <thead>
+                        <tr>
+                          <th scope="col">Plate</th>
+                          <th scope="col">Slot</th>
+                          <th scope="col">In</th>
+                          <th scope="col">Rate</th>
+                          <th scope="col" class="actions-col">Action</th>
+                        </tr>
+                      </thead>
+                      <tbody id="active-vehicles-tbody"></tbody>
+                    </table>
                   </div>
                 </div>
-                <div class="table-wrap">
-                  <table class="data-table data-table-responsive">
-                    <thead>
-                      <tr>
-                        <th scope="col">Receipt ID</th>
-                        <th scope="col">Plate / Slot</th>
-                        <th scope="col">Stay</th>
-                        <th scope="col" class="num">Fee</th>
-                        <th scope="col" class="actions-col">Action</th>
-                      </tr>
-                    </thead>
-                    <tbody id="completed-tickets-tbody"></tbody>
-                  </table>
+
+                <div id="list-panel-receipts" role="tabpanel" aria-labelledby="list-tab-receipts" hidden>
+                  <div class="table-wrap">
+                    <table class="data-table data-table-responsive">
+                      <thead>
+                        <tr>
+                          <th scope="col">Receipt</th>
+                          <th scope="col">Plate</th>
+                          <th scope="col">Stay</th>
+                          <th scope="col" class="num">Fee</th>
+                          <th scope="col" class="actions-col">Slip</th>
+                        </tr>
+                      </thead>
+                      <tbody id="completed-tickets-tbody"></tbody>
+                    </table>
+                  </div>
                 </div>
               </article>
             </div>
@@ -505,17 +483,13 @@
         </section>
 
         <!-- ================================================================
-             VIEW 3: STREET VIOLATIONS & CLAMPING
+             VIEW 3: VIOLATIONS
              ================================================================ -->
-        <section id="view-violations" class="view-section" hidden aria-label="Tight-street violations and clamping">
-          <div class="grid-parking">
-            <!-- Left Panel: Log Tight-Street Violation / Clamp -->
+        <section id="view-violations" class="view-section" hidden aria-label="Violations and clamping">
+          <div class="grid-desk">
             <article class="panel">
               <div class="panel-header">
-                <div>
-                  <h2 class="panel-title">Log Tight-Street Violation / Clamp</h2>
-                  <p class="panel-subtitle">Active citations immediately block the vehicle plate from parking lot entry until settled.</p>
-                </div>
+                <h2 class="panel-title">Log Violation</h2>
               </div>
 
               <div id="violation-error-summary" class="error-summary" tabindex="-1" role="alert" hidden></div>
@@ -523,73 +497,72 @@
               <form id="violation-form" class="form-stack" novalidate>
                 <div class="field-row">
                   <div class="field-group">
-                    <label for="vio-plate" class="field-label">Plate Number</label>
-                    <input type="text" id="vio-plate" class="input-control mono uppercase" placeholder="e.g. XTR-7741" autocomplete="off" required>
+                    <label for="vio-plate" class="field-label">Plate</label>
+                    <input type="text" id="vio-plate" class="input-control mono uppercase" placeholder="XTR-7741" autocomplete="off" required>
                   </div>
 
                   <div class="field-group">
-                    <label for="vio-type" class="field-label">Vehicle Type</label>
+                    <label for="vio-type" class="field-label">Vehicle</label>
                     <select id="vio-type" class="select-control" required>
                       <option value="motorcycle">Motorcycle</option>
-                      <option value="tricycle">Tricycle / E-Bike</option>
-                      <option value="car" selected>Car / SUV / Van</option>
+                      <option value="tricycle">Tricycle</option>
+                      <option value="car" selected>Car / Van</option>
                     </select>
                   </div>
                 </div>
 
                 <div class="field-group">
-                  <label for="vio-location" class="field-label">Street / Purok Location</label>
-                  <input type="text" id="vio-location" class="input-control" placeholder="e.g. Mabini St. Corner Purok 2" maxlength="120" required>
+                  <label for="vio-location" class="field-label">Street / Purok</label>
+                  <input type="text" id="vio-location" class="input-control" placeholder="Mabini St., Purok 2" maxlength="120" required>
                 </div>
 
                 <div class="field-group">
-                  <label for="vio-preset" class="field-label">Violation Preset</label>
+                  <label for="vio-preset" class="field-label">Preset</label>
                   <select id="vio-preset" class="select-control"></select>
                 </div>
 
                 <div class="field-group">
-                  <label for="vio-offense" class="field-label">Offense Description</label>
+                  <label for="vio-offense" class="field-label">Offense</label>
                   <input type="text" id="vio-offense" class="input-control" maxlength="140" required>
                 </div>
 
                 <div class="field-row">
                   <div class="field-group">
-                    <label for="vio-fine" class="field-label">Fine Amount (PHP)</label>
+                    <label for="vio-fine" class="field-label">Fine (₱)</label>
                     <input type="number" id="vio-fine" class="input-control mono" min="1" max="50000" step="1" required>
                   </div>
 
                   <div class="field-group field-group-bottom">
                     <label class="checkbox-row">
                       <input type="checkbox" id="vio-clamped" class="checkbox-control">
-                      <span>Wheel Clamped on street</span>
+                      <span>Wheel Clamped</span>
                     </label>
                   </div>
                 </div>
 
                 <div class="field-group">
-                  <label for="vio-note" class="field-label">Enforcement Notes (Optional)</label>
-                  <input type="text" id="vio-note" class="input-control" placeholder="Tanod unit, landmark, or warning history" maxlength="160">
+                  <label for="vio-note" class="field-label">Note (Optional)</label>
+                  <input type="text" id="vio-note" class="input-control" placeholder="Tanod patrol or landmark" maxlength="160">
                 </div>
 
                 <button type="submit" id="vio-submit-btn" class="btn btn-destructive btn-full">
-                  Record Violation &amp; Activate Gate Hold
+                  Log Violation
                 </button>
               </form>
 
               <div id="violation-feedback" class="inline-feedback" hidden></div>
             </article>
 
-            <!-- Right Panel: Active Holds & Settled History -->
             <article class="panel">
               <div class="panel-header panel-header-wrap">
                 <div>
-                  <h2 class="panel-title">Violations &amp; Clamping Ledger</h2>
-                  <p class="panel-subtitle" id="violations-count-label">0 records</p>
+                  <h2 class="panel-title">Citations</h2>
+                  <p class="list-count" id="violations-count-label">0 records</p>
                 </div>
                 <div class="toolbar-controls">
                   <div class="segmented-control" role="group" aria-label="Violation status filter">
-                    <button type="button" id="vio-filter-active" class="segment-btn is-active" aria-pressed="true">Active Holds</button>
-                    <button type="button" id="vio-filter-history" class="segment-btn" aria-pressed="false">Settled / Waived</button>
+                    <button type="button" id="vio-filter-active" class="segment-btn is-active" aria-pressed="true">Active</button>
+                    <button type="button" id="vio-filter-history" class="segment-btn" aria-pressed="false">History</button>
                   </div>
                   <input type="search" id="vio-search" class="input-control input-sm search-input" placeholder="Search plate or street..." aria-label="Search violations">
                 </div>
@@ -599,8 +572,8 @@
                 <table class="data-table data-table-responsive">
                   <thead>
                     <tr>
-                      <th scope="col">Plate / ID</th>
-                      <th scope="col">Street &amp; Offense</th>
+                      <th scope="col">Plate</th>
+                      <th scope="col">Location &amp; Offense</th>
                       <th scope="col">Status</th>
                       <th scope="col" class="num">Fine</th>
                       <th scope="col" class="actions-col">Actions</th>
@@ -616,15 +589,13 @@
     </div>
   </div>
 
-  <!-- ======================================================================
-       MODAL 1: OFFICIAL PRINTABLE RECEIPT
-       ====================================================================== -->
+  <!-- MODAL 1: RECEIPT -->
   <div id="receipt-modal-backdrop" class="modal-backdrop" hidden>
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="receipt-modal-title">
       <div class="modal-header no-print">
         <h2 id="receipt-modal-title" class="modal-title">Official Receipt</h2>
-        <button type="button" id="receipt-close-btn" class="icon-btn" aria-label="Close receipt dialog">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <button type="button" id="receipt-close-btn" class="icon-btn" aria-label="Close receipt">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <line x1="18" y1="6" x2="6" y2="18"></line>
             <line x1="6" y1="6" x2="18" y2="18"></line>
           </svg>
@@ -635,22 +606,20 @@
       <p id="receipt-copy-status" class="field-hint no-print" aria-live="polite"></p>
 
       <div class="modal-footer no-print">
-        <button type="button" id="receipt-copy-btn" class="btn btn-outline">Copy Text</button>
-        <button type="button" id="receipt-print-btn" class="btn btn-secondary">Print Receipt</button>
+        <button type="button" id="receipt-copy-btn" class="btn btn-outline">Copy</button>
+        <button type="button" id="receipt-print-btn" class="btn btn-secondary">Print</button>
         <button type="button" id="receipt-done-btn" class="btn btn-primary">Done</button>
       </div>
     </div>
   </div>
 
-  <!-- ======================================================================
-       MODAL 2: ADMIN WAIVE HOLD
-       ====================================================================== -->
+  <!-- MODAL 2: WAIVE HOLD -->
   <div id="waive-modal-backdrop" class="modal-backdrop" hidden>
     <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="waive-modal-title">
       <div class="modal-header">
-        <h2 id="waive-modal-title" class="modal-title">Waive Violation Hold (Admin)</h2>
+        <h2 id="waive-modal-title" class="modal-title">Waive Hold</h2>
         <button type="button" id="waive-close-btn" class="icon-btn" aria-label="Close waive dialog">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <line x1="18" y1="6" x2="6" y2="18"></line>
             <line x1="6" y1="6" x2="18" y2="18"></line>
           </svg>
@@ -662,28 +631,25 @@
 
       <form id="waive-form" class="form-stack" novalidate>
         <div class="field-group">
-          <label for="waive-reason" class="field-label">Required Audit Reason</label>
-          <input type="text" id="waive-reason" class="input-control" placeholder="e.g. Verified medical emergency clearance" maxlength="180" required>
-          <span class="field-hint">Clearing a hold records PHP 0.00 revenue and stays in the audit history.</span>
+          <label for="waive-reason" class="field-label">Reason</label>
+          <input type="text" id="waive-reason" class="input-control" placeholder="e.g. Medical emergency clearance" maxlength="180" required>
         </div>
 
         <div class="modal-footer">
           <button type="button" id="waive-cancel-btn" class="btn btn-outline">Cancel</button>
-          <button type="submit" class="btn btn-destructive">Confirm Waive Hold</button>
+          <button type="submit" class="btn btn-destructive">Waive Hold</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- ======================================================================
-       MODAL 3: INLINE CONFIRMATION (RESET DEMO DATA / RESTORE JSON)
-       ====================================================================== -->
+  <!-- MODAL 3: CONFIRMATION -->
   <div id="confirm-modal-backdrop" class="modal-backdrop" hidden>
     <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
       <div class="modal-header">
-        <h2 id="confirm-modal-title" class="modal-title">Confirm Action</h2>
-        <button type="button" id="confirm-close-btn" class="icon-btn" aria-label="Close confirmation dialog">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <h2 id="confirm-modal-title" class="modal-title">Confirm</h2>
+        <button type="button" id="confirm-close-btn" class="icon-btn" aria-label="Close confirmation">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <line x1="18" y1="6" x2="6" y2="18"></line>
             <line x1="6" y1="6" x2="18" y2="18"></line>
           </svg>
