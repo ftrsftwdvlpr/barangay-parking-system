@@ -120,6 +120,21 @@
       .replace(/^-|-$/g, '');
   }
 
+  function plateKey(raw) {
+    return normalizePlate(raw).replace(/-/g, '');
+  }
+
+  function parseStrictNumber(value) {
+    if (typeof value === 'number') return Number.isFinite(value) ? value : NaN;
+    if (typeof value === 'string') {
+      const trimmed = value.trim();
+      if (!trimmed) return NaN;
+      const num = Number(trimmed);
+      return Number.isFinite(num) ? num : NaN;
+    }
+    return NaN;
+  }
+
   function isValidPlate(plate) {
     return /^[A-Z0-9]{2,4}-?[A-Z0-9]{2,5}$/.test(plate) && plate.length >= 4 && plate.length <= 10;
   }
@@ -248,10 +263,10 @@
   }
 
   function getActiveHoldsForPlate(state, rawPlate) {
-    const plate = normalizePlate(rawPlate);
-    if (!plate) return [];
+    const key = plateKey(rawPlate);
+    if (!key) return [];
     return (state.violations || []).filter(
-      (v) => v.status === 'active' && normalizePlate(v.plate) === plate
+      (v) => v && v.status === 'active' && plateKey(v.plate) === key
     );
   }
 
@@ -292,7 +307,7 @@
       };
     }
 
-    const alreadyParked = (next.activeVehicles || []).find((v) => normalizePlate(v.plate) === plate);
+    const alreadyParked = (next.activeVehicles || []).find((v) => v && plateKey(v.plate) === plateKey(plate));
     if (alreadyParked) {
       return {
         ok: false,
@@ -377,7 +392,7 @@
       return { ok: false, code: 'INVALID_PLATE', message: 'Enter or select a parked vehicle plate.' };
     }
 
-    const idx = (next.activeVehicles || []).findIndex((v) => normalizePlate(v.plate) === plate);
+    const idx = (next.activeVehicles || []).findIndex((v) => v && plateKey(v.plate) === plateKey(plate));
     if (idx === -1) {
       return {
         ok: false,
@@ -604,9 +619,9 @@
         continue;
       }
 
-      const slots = Number(patch.slots);
-      const baseFee = Number(patch.baseFee);
-      const extraPerHour = Number(patch.extraPerHour);
+      const slots = parseStrictNumber(patch.slots);
+      const baseFee = parseStrictNumber(patch.baseFee);
+      const extraPerHour = parseStrictNumber(patch.extraPerHour);
       const occ = getZoneOccupancy(next, type);
 
       if (!Number.isInteger(slots) || slots < 1 || slots > 99) {
@@ -643,9 +658,9 @@
 
     for (const type of VEHICLE_TYPES) {
       const patch = updates[type];
-      next.config.zones[type].slots = Number(patch.slots);
-      next.config.zones[type].baseFee = Math.round(Number(patch.baseFee) * 100) / 100;
-      next.config.zones[type].extraPerHour = Math.round(Number(patch.extraPerHour) * 100) / 100;
+      next.config.zones[type].slots = parseStrictNumber(patch.slots);
+      next.config.zones[type].baseFee = Math.round(parseStrictNumber(patch.baseFee) * 100) / 100;
+      next.config.zones[type].extraPerHour = Math.round(parseStrictNumber(patch.extraPerHour) * 100) / 100;
     }
 
     appendActivity(
@@ -695,8 +710,27 @@
       if (!Number.isInteger(z.slots) || z.slots < 1 || z.slots > 99) {
         return { ok: false, message: `Invalid slot count for ${type} zone.` };
       }
-      if (!Number.isFinite(z.baseFee) || z.baseFee < 0 || !Number.isFinite(z.extraPerHour) || z.extraPerHour < 0) {
+      if (
+        typeof z.baseFee !== 'number' ||
+        !Number.isFinite(z.baseFee) ||
+        z.baseFee < 0 ||
+        typeof z.extraPerHour !== 'number' ||
+        !Number.isFinite(z.extraPerHour) ||
+        z.extraPerHour < 0
+      ) {
         return { ok: false, message: `Negative or invalid tariff rate in ${type} zone.` };
+      }
+      if (z.prefix !== undefined && (typeof z.prefix !== 'string' || !/^[A-Z]{1,3}$/.test(z.prefix))) {
+        return { ok: false, message: `Invalid zone prefix for ${type} zone.` };
+      }
+      if (z.label !== undefined && (typeof z.label !== 'string' || !z.label.trim() || z.label.length > 60)) {
+        return { ok: false, message: `Invalid zone label for ${type} zone.` };
+      }
+      if (
+        z.shortLabel !== undefined &&
+        (typeof z.shortLabel !== 'string' || !z.shortLabel.trim() || z.shortLabel.length > 10)
+      ) {
+        return { ok: false, message: `Invalid short label for ${type} zone.` };
       }
     }
 
@@ -707,6 +741,113 @@
       !Array.isArray(parsed.dailyCollections)
     ) {
       return { ok: false, message: 'Backup is missing required parking or violation records.' };
+    }
+
+    for (const v of parsed.activeVehicles) {
+      if (
+        !v ||
+        typeof v !== 'object' ||
+        typeof v.plate !== 'string' ||
+        !isValidPlate(normalizePlate(v.plate)) ||
+        !VEHICLE_TYPES.includes(v.vehicleType) ||
+        typeof v.slotId !== 'string' ||
+        !/^[A-Z]{1,3}\d{2,3}$/.test(v.slotId) ||
+        !Number.isInteger(v.entryHour) ||
+        v.entryHour < 1 ||
+        v.entryHour > 24 ||
+        typeof v.baseFee !== 'number' ||
+        !Number.isFinite(v.baseFee) ||
+        v.baseFee < 0 ||
+        typeof v.extraPerHour !== 'number' ||
+        !Number.isFinite(v.extraPerHour) ||
+        v.extraPerHour < 0
+      ) {
+        return { ok: false, message: 'Backup contains a malformed active vehicle entry.' };
+      }
+    }
+
+    for (const t of parsed.completedTickets) {
+      if (
+        !t ||
+        typeof t !== 'object' ||
+        typeof t.id !== 'string' ||
+        !t.id.trim() ||
+        typeof t.plate !== 'string' ||
+        !t.plate.trim() ||
+        !VEHICLE_TYPES.includes(t.vehicleType) ||
+        typeof t.slotId !== 'string' ||
+        !t.slotId.trim() ||
+        !Number.isInteger(t.entryHour) ||
+        t.entryHour < 1 ||
+        t.entryHour > 24 ||
+        !Number.isInteger(t.exitHour) ||
+        t.exitHour < 1 ||
+        t.exitHour > 24 ||
+        typeof t.hours !== 'number' ||
+        !Number.isFinite(t.hours) ||
+        t.hours < 1 ||
+        typeof t.baseFee !== 'number' ||
+        !Number.isFinite(t.baseFee) ||
+        t.baseFee < 0 ||
+        typeof t.extraPerHour !== 'number' ||
+        !Number.isFinite(t.extraPerHour) ||
+        t.extraPerHour < 0 ||
+        typeof t.fee !== 'number' ||
+        !Number.isFinite(t.fee) ||
+        t.fee < 0
+      ) {
+        return { ok: false, message: 'Backup contains a malformed completed parking receipt.' };
+      }
+    }
+
+    for (const v of parsed.violations) {
+      if (
+        !v ||
+        typeof v !== 'object' ||
+        typeof v.id !== 'string' ||
+        !v.id.trim() ||
+        typeof v.plate !== 'string' ||
+        !v.plate.trim() ||
+        !VEHICLE_TYPES.includes(v.vehicleType) ||
+        typeof v.location !== 'string' ||
+        !v.location.trim() ||
+        typeof v.offense !== 'string' ||
+        !v.offense.trim() ||
+        typeof v.fine !== 'number' ||
+        !Number.isFinite(v.fine) ||
+        v.fine <= 0 ||
+        !['active', 'settled', 'waived'].includes(v.status)
+      ) {
+        return { ok: false, message: 'Backup contains a malformed violation record.' };
+      }
+    }
+
+    for (const d of parsed.dailyCollections) {
+      if (
+        !d ||
+        typeof d !== 'object' ||
+        typeof d.dateKey !== 'string' ||
+        !/^\d{4}-\d{2}-\d{2}$/.test(d.dateKey) ||
+        typeof d.parking !== 'number' ||
+        !Number.isFinite(d.parking) ||
+        d.parking < 0 ||
+        typeof d.fines !== 'number' ||
+        !Number.isFinite(d.fines) ||
+        d.fines < 0
+      ) {
+        return { ok: false, message: 'Backup contains an invalid daily collection ledger entry.' };
+      }
+    }
+
+    if (parsed.activities !== undefined) {
+      if (!Array.isArray(parsed.activities)) {
+        return { ok: false, message: 'Backup activities must be an array.' };
+      }
+      for (const act of parsed.activities) {
+        if (!act || typeof act !== 'object' || typeof act.title !== 'string') {
+          return { ok: false, message: 'Backup contains a malformed activity log item.' };
+        }
+      }
     }
 
     const sanitized = ensureRollingCollections(
@@ -1097,6 +1238,7 @@
     getZoneSlotIds,
     getZoneOccupancy,
     normalizePlate,
+    plateKey,
     isValidPlate,
     computeParkingStay,
     getActiveHoldForPlate,

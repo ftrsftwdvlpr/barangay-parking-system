@@ -26,7 +26,8 @@
     }
   };
 
-  let state = loadInitialState();
+  const initialLoad = loadInitialState();
+  let state = initialLoad.state;
   let ui = {
     collectionsMode: 'chart',
     zoneFilter: 'all',
@@ -36,7 +37,8 @@
     violationFilter: 'active',
     waiveTargetId: '',
     pendingConfirmAction: null,
-    currentReceiptText: ''
+    currentReceiptText: '',
+    storageCorruptMessage: initialLoad.corruptMessage
   };
 
   function getCurrentHour() {
@@ -64,13 +66,28 @@
       if (raw) {
         const res = engine.validateImportedState(raw, new Date());
         if (res.ok) {
-          return res.state;
+          return { state: res.state, corruptMessage: '' };
         }
+        try {
+          window.localStorage.setItem(`${engine.STORAGE_KEY}_corrupt_backup`, raw);
+        } catch {
+          // Ignore backup write failures
+        }
+        return {
+          state: engine.createSeedState(new Date()),
+          corruptMessage: `Saved browser storage failed validation (${res.message}). Raw data was preserved under "${engine.STORAGE_KEY}_corrupt_backup" and sample data is displayed until you save a new change or restore a JSON backup.`
+        };
       }
     } catch {
       // Ignore storage access errors and use fresh seed state
     }
-    return engine.createSeedState(new Date());
+    return { state: engine.createSeedState(new Date()), corruptMessage: '' };
+  }
+
+  function clearGateHoldAlert() {
+    const holdAlert = document.getElementById('checkin-hold-alert');
+    if (holdAlert) holdAlert.hidden = true;
+    ui.blockedPlateForJump = '';
   }
 
   function saveState() {
@@ -164,10 +181,13 @@
     if (menuBtn) menuBtn.setAttribute('aria-expanded', 'true');
   }
 
-  function switchView(viewName) {
+  function switchView(viewName, options) {
     if (!VIEW_META[viewName]) return;
+    const shouldPersist = !options || options.persist !== false;
     state.activeView = viewName;
-    saveState();
+    if (shouldPersist) {
+      saveState();
+    }
     closeMobileDrawer();
 
     const views = ['overview', 'parking', 'violations'];
@@ -544,8 +564,8 @@
       slotSelect.disabled = false;
       submitBtn.disabled = false;
       const optionsHtml = [
-        `<option value="">Auto-assign (${occ.openSlots[0]})</option>`,
-        ...occ.openSlots.map((id) => `<option value="${id}">${id} — Open</option>`)
+        `<option value="">Auto-assign (${escapeHtml(occ.openSlots[0])})</option>`,
+        ...occ.openSlots.map((id) => `<option value="${escapeHtml(id)}">${escapeHtml(id)} — Open</option>`)
       ].join('');
       slotSelect.innerHTML = optionsHtml;
 
@@ -572,20 +592,21 @@
 
         const tilesHtml = slotIds
           .map((slotId) => {
+            const safeSlotId = escapeHtml(slotId);
             const parked = occupiedMap.get(slotId);
             const selected = ui.selectedSlotId === slotId;
             if (parked) {
               return `
-                <button type="button" class="slot-tile is-occupied ${selected ? 'is-selected' : ''}" data-slot-id="${slotId}" data-slot-type="${type}" data-slot-plate="${escapeHtml(parked.plate)}" aria-label="Slot ${slotId}, occupied by ${escapeHtml(parked.plate)}, entered at ${engine.formatHourLabel(parked.entryHour)}. Click to settle exit.">
-                  <span class="slot-tile-id">${slotId}</span>
+                <button type="button" class="slot-tile is-occupied ${selected ? 'is-selected' : ''}" data-slot-id="${safeSlotId}" data-slot-type="${escapeHtml(type)}" data-slot-plate="${escapeHtml(parked.plate)}" aria-label="Slot ${safeSlotId}, occupied by ${escapeHtml(parked.plate)}, entered at ${engine.formatHourLabel(parked.entryHour)}. Click to settle exit.">
+                  <span class="slot-tile-id">${safeSlotId}</span>
                   <span class="slot-tile-main">${escapeHtml(parked.plate)}</span>
                   <span class="slot-tile-sub">In ${engine.formatHourLabel(parked.entryHour)}</span>
                 </button>
               `;
             }
             return `
-              <button type="button" class="slot-tile ${selected ? 'is-selected' : ''}" data-slot-id="${slotId}" data-slot-type="${type}" aria-label="Slot ${slotId}, open. Click to select for check-in.">
-                <span class="slot-tile-id">${slotId}</span>
+              <button type="button" class="slot-tile ${selected ? 'is-selected' : ''}" data-slot-id="${safeSlotId}" data-slot-type="${escapeHtml(type)}" aria-label="Slot ${safeSlotId}, open. Click to select for check-in.">
+                <span class="slot-tile-id">${safeSlotId}</span>
                 <span class="slot-tile-main">Open</span>
                 <span class="slot-tile-sub">${escapeHtml(zone.shortLabel)} · ${formatPeso(zone.baseFee)}</span>
               </button>
@@ -614,8 +635,10 @@
     const rows = state.activeVehicles.filter((v) => {
       if (ui.zoneFilter !== 'all' && v.vehicleType !== ui.zoneFilter) return false;
       if (!query) return true;
+      const queryKey = engine.plateKey(query);
       return (
         v.plate.toLowerCase().includes(query) ||
+        (queryKey && engine.plateKey(v.plate).includes(queryKey)) ||
         v.slotId.toLowerCase().includes(query) ||
         (v.note || '').toLowerCase().includes(query)
       );
@@ -670,7 +693,7 @@
               <span class="cell-primary mono">${escapeHtml(t.plate)}</span>
               <span class="cell-secondary">${escapeHtml(t.slotId)} · ${escapeHtml(t.settledAt)}</span>
             </td>
-            <td data-label="Stay" class="mono">${t.hours} hr${t.hours === 1 ? '' : 's'} (${engine.formatHourLabel(t.entryHour)}-${engine.formatHourLabel(t.exitHour)}${t.overnight ? ' O/N' : ''})</td>
+            <td data-label="Stay" class="mono">${escapeHtml(t.hours)} hr${t.hours === 1 ? '' : 's'} (${engine.formatHourLabel(t.entryHour)}-${engine.formatHourLabel(t.exitHour)}${t.overnight ? ' O/N' : ''})</td>
             <td data-label="Fee" class="num mono"><strong>${formatPeso(t.fee)}</strong></td>
             <td data-label="Action" class="actions-col">
               <button type="button" class="btn btn-outline btn-sm" data-view-ticket-id="${escapeHtml(t.id)}">Receipt</button>
@@ -691,7 +714,7 @@
     const totalEl = document.getElementById('exit-preview-total');
 
     const plate = engine.normalizePlate(plateInput.value);
-    const vehicle = state.activeVehicles.find((v) => engine.normalizePlate(v.plate) === plate);
+    const vehicle = state.activeVehicles.find((v) => engine.plateKey(v.plate) === engine.plateKey(plate));
 
     if (!plate) {
       metaEl.className = 'lookup-pill';
@@ -781,8 +804,10 @@
       const statusMatch = isActiveTab ? v.status === 'active' : v.status !== 'active';
       if (!statusMatch) return false;
       if (!query) return true;
+      const queryKey = engine.plateKey(query);
       return (
         v.plate.toLowerCase().includes(query) ||
+        (queryKey && engine.plateKey(v.plate).includes(queryKey)) ||
         v.id.toLowerCase().includes(query) ||
         v.location.toLowerCase().includes(query) ||
         v.offense.toLowerCase().includes(query)
@@ -1082,9 +1107,9 @@
       const updates = {};
       for (const type of engine.VEHICLE_TYPES) {
         updates[type] = {
-          slots: Number(document.getElementById(`cfg-${type}-slots`).value),
-          baseFee: Number(document.getElementById(`cfg-${type}-base`).value),
-          extraPerHour: Number(document.getElementById(`cfg-${type}-extra`).value)
+          slots: document.getElementById(`cfg-${type}-slots`).value,
+          baseFee: document.getElementById(`cfg-${type}-base`).value,
+          extraPerHour: document.getElementById(`cfg-${type}-extra`).value
         };
       }
 
@@ -1399,6 +1424,11 @@
       announce(`Violation recorded for ${res.violation.plate}. Gate hold activated.`);
     });
 
+    document.getElementById('storage-recovery-dismiss-btn').addEventListener('click', () => {
+      ui.storageCorruptMessage = '';
+      document.getElementById('storage-recovery-banner').hidden = true;
+    });
+
     // Violations filters & table actions
     document.getElementById('vio-filter-active').addEventListener('click', () => {
       ui.violationFilter = 'active';
@@ -1416,6 +1446,7 @@
         const res = engine.settleViolation(state, payBtn.dataset.payViolationId, new Date());
         if (res.ok) {
           state = res.state;
+          clearGateHoldAlert();
           saveState();
           renderAll();
           openViolationReceipt(res.violation);
@@ -1476,6 +1507,7 @@
         return;
       }
       state = res.state;
+      clearGateHoldAlert();
       saveState();
       closeAllModals();
       renderAll();
@@ -1511,7 +1543,11 @@
     document.getElementById('exit-hour').value = getCurrentHour();
     populateViolationPresets();
     bindEvents();
-    switchView(state.activeView || 'overview');
+    if (ui.storageCorruptMessage) {
+      document.getElementById('storage-recovery-message').textContent = ui.storageCorruptMessage;
+      document.getElementById('storage-recovery-banner').hidden = false;
+    }
+    switchView(state.activeView || 'overview', { persist: false });
   }
 
   if (document.readyState === 'loading') {

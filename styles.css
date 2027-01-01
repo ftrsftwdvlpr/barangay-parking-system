@@ -120,6 +120,10 @@
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 html,
 body {
   margin: 0;
@@ -1577,6 +1581,10 @@ select:disabled {
   }
 
   #receipt-print-area {
+    --color-primary: #000000;
+    --color-foreground: #000000;
+    --color-muted-foreground: #334155;
+    --color-border-strong: #000000;
     background: #FFFFFF !important;
     color: #000000 !important;
     border: 1px solid #000000 !important;

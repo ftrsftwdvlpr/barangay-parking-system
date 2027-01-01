@@ -82,10 +82,30 @@ test('zero Utility Billing, Resident Directory, or browser dialog leftovers', ()
   }
 });
 
-test('print stylesheet rules exist for clean paper receipts', () => {
+test('print stylesheet rules exist for clean paper receipts and dark-mode contrast', () => {
   const css = readProjectFile('styles.css');
   assert.ok(css.includes('@media print'), 'Missing @media print block in styles.css');
   assert.ok(css.includes('#receipt-print-area'), 'Missing #receipt-print-area print styling');
+  assert.ok(
+    css.includes('--color-primary: #000000') && css.includes('--color-muted-foreground: #334155'),
+    'Missing dark-mode print token overrides in @media print'
+  );
+});
+
+test('Finding #1: [hidden] elements cannot be overridden by display: flex rules', () => {
+  const css = readProjectFile('styles.css');
+  assert.ok(
+    /\[hidden\]\s*\{[^}]*display:\s*none\s*!important/i.test(css),
+    'Missing global [hidden] { display: none !important; } rule in styles.css'
+  );
+});
+
+test('Finding #3b & #4 & #8: app.js escapes slotId/hours, guards corrupt storage, and clears stale hold alert', () => {
+  const appJs = readProjectFile('app.js');
+  assert.equal(appJs.includes('data-slot-id="${slotId}"'), false, 'Unescaped slotId found in app.js');
+  assert.equal(appJs.includes('>${t.hours} hr'), false, 'Unescaped t.hours found in app.js');
+  assert.ok(appJs.includes('_corrupt_backup'), 'Missing corrupt localStorage backup safeguard in app.js');
+  assert.ok(appJs.includes('clearGateHoldAlert'), 'Missing stale gate hold alert cleanup helper in app.js');
 });
 
 test('engine.js and app.js pass Node syntax checks', () => {

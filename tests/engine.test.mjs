@@ -316,3 +316,99 @@ test('Review Focus #5: CSV exports include UTF-8 BOM, escape quotes/commas/newli
   assert.ok(violationsCsv.includes(`"'+Clamp Test"`));
   assert.ok(violationsCsv.includes(`"'@formula"`));
 });
+
+test('Finding #2: hyphen and spacing plate variants match for gate holds, duplicate check-in, and exit lookup', () => {
+  let state = engine.createSeedState(FIXED_NOW);
+  state.activeVehicles = [];
+  state.violations = [];
+
+  const vio = engine.recordViolation(
+    state,
+    {
+      plate: 'ABC7741',
+      vehicleType: 'car',
+      location: 'Mabini St.',
+      offense: 'Wheel-clamped illegal parking',
+      clamped: true,
+      fine: 500
+    },
+    FIXED_NOW
+  );
+  assert.equal(vio.ok, true);
+  state = vio.state;
+
+  const blockedSpace = engine.checkInVehicle(
+    state,
+    { plate: 'ABC 7741', vehicleType: 'car', entryHour: 10 },
+    FIXED_NOW
+  );
+  assert.equal(blockedSpace.ok, false);
+  assert.equal(blockedSpace.code, 'ACTIVE_HOLD');
+
+  const settled = engine.settleViolation(state, vio.violation.id, FIXED_NOW);
+  state = settled.state;
+
+  const admitted = engine.checkInVehicle(
+    state,
+    { plate: 'ABC-7741', vehicleType: 'car', entryHour: 10 },
+    FIXED_NOW
+  );
+  assert.equal(admitted.ok, true);
+  state = admitted.state;
+
+  const dupNoHyphen = engine.checkInVehicle(
+    state,
+    { plate: 'ABC7741', vehicleType: 'car', entryHour: 11 },
+    FIXED_NOW
+  );
+  assert.equal(dupNoHyphen.ok, false);
+  assert.equal(dupNoHyphen.code, 'ALREADY_PARKED');
+
+  const exitNoHyphen = engine.settleVehicleExit(
+    state,
+    { plate: 'ABC7741', exitHour: 12, overnight: false },
+    FIXED_NOW
+  );
+  assert.equal(exitNoHyphen.ok, true);
+  assert.equal(exitNoHyphen.ticket.fee, 40);
+});
+
+test('Finding #3: validateImportedState rejects XSS zone prefixes, null array elements, and malformed nested fields', () => {
+  const base = engine.createSeedState(FIXED_NOW);
+
+  const xssPrefix = structuredClone(base);
+  xssPrefix.config.zones.motorcycle.prefix = 'M"><img src=x onerror=alert(1)>';
+  assert.equal(engine.validateImportedState(JSON.stringify(xssPrefix)).ok, false);
+
+  const nullActive = structuredClone(base);
+  nullActive.activeVehicles = [null];
+  assert.equal(engine.validateImportedState(JSON.stringify(nullActive)).ok, false);
+
+  const badRate = structuredClone(base);
+  badRate.activeVehicles[0].baseFee = 'bad';
+  assert.equal(engine.validateImportedState(JSON.stringify(badRate)).ok, false);
+
+  const negFine = structuredClone(base);
+  negFine.violations[0].fine = -500;
+  assert.equal(engine.validateImportedState(JSON.stringify(negFine)).ok, false);
+
+  const negCollection = structuredClone(base);
+  negCollection.dailyCollections[6].parking = -100;
+  assert.equal(engine.validateImportedState(JSON.stringify(negCollection)).ok, false);
+
+  const nullActivity = structuredClone(base);
+  nullActivity.activities = [null];
+  assert.equal(engine.validateImportedState(JSON.stringify(nullActivity)).ok, false);
+});
+
+test('Finding #6: updateZoneConfig rejects empty strings instead of coercing them to 0', () => {
+  const state = engine.createSeedState(FIXED_NOW);
+  const res = engine.updateZoneConfig(state, {
+    motorcycle: { slots: 15, baseFee: '', extraPerHour: '' },
+    tricycle: { slots: 8, baseFee: 20, extraPerHour: 5 },
+    car: { slots: 7, baseFee: 30, extraPerHour: 10 }
+  });
+  assert.equal(res.ok, false);
+  assert.ok(res.errors.some((e) => e.fieldId === 'cfg-motorcycle-base'));
+  assert.ok(res.errors.some((e) => e.fieldId === 'cfg-motorcycle-extra'));
+});
