@@ -33,6 +33,7 @@ test('every DOM ID referenced by app.js exists in index.html', () => {
     'view-overview',
     'view-parking',
     'view-violations',
+    'view-settings',
     'cfg-motorcycle-slots',
     'cfg-motorcycle-base',
     'cfg-motorcycle-extra',

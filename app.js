@@ -14,7 +14,8 @@
   const VIEW_META = {
     overview: { title: 'Overview' },
     parking: { title: 'Parking Lot' },
-    violations: { title: 'Violations' }
+    violations: { title: 'Violations' },
+    settings: { title: 'Settings' }
   };
 
   const initialLoad = loadInitialState();
@@ -155,24 +156,6 @@
     if (toggleLabel) toggleLabel.textContent = isDark ? 'Light' : 'Dark';
   }
 
-  function closeMobileDrawer() {
-    const sidebar = document.getElementById('sidebar');
-    const backdrop = document.getElementById('drawer-backdrop');
-    const menuBtn = document.getElementById('mobile-menu-btn');
-    if (sidebar) sidebar.classList.remove('is-open');
-    if (backdrop) backdrop.hidden = true;
-    if (menuBtn) menuBtn.setAttribute('aria-expanded', 'false');
-  }
-
-  function openMobileDrawer() {
-    const sidebar = document.getElementById('sidebar');
-    const backdrop = document.getElementById('drawer-backdrop');
-    const menuBtn = document.getElementById('mobile-menu-btn');
-    if (sidebar) sidebar.classList.add('is-open');
-    if (backdrop) backdrop.hidden = false;
-    if (menuBtn) menuBtn.setAttribute('aria-expanded', 'true');
-  }
-
   function switchView(viewName, options) {
     if (!VIEW_META[viewName]) return;
     const shouldPersist = !options || options.persist !== false;
@@ -180,15 +163,14 @@
     if (shouldPersist) {
       saveState();
     }
-    closeMobileDrawer();
 
-    const views = ['overview', 'parking', 'violations'];
+    const views = ['overview', 'parking', 'violations', 'settings'];
     for (const v of views) {
       const section = document.getElementById(`view-${v}`);
       if (section) section.hidden = v !== viewName;
     }
 
-    document.querySelectorAll('.nav-item[data-view]').forEach((btn) => {
+    document.querySelectorAll('.nav-tab[data-view]').forEach((btn) => {
       const active = btn.dataset.view === viewName;
       btn.classList.toggle('is-active', active);
       if (active) {
@@ -253,46 +235,6 @@
     if (searchInput) searchInput.hidden = !isActive;
   }
 
-  function renderRoleState() {
-    const isAdmin = state.role === 'Admin';
-    const roleSelect = document.getElementById('role-select');
-    const resetBtn = document.getElementById('reset-demo-btn');
-    const readonlyNotice = document.getElementById('config-readonly-notice');
-    const accessBadge = document.getElementById('config-access-badge');
-
-    if (roleSelect && roleSelect.value !== state.role) {
-      roleSelect.value = state.role;
-    }
-    if (resetBtn) {
-      resetBtn.disabled = !isAdmin;
-      resetBtn.title = isAdmin ? '' : 'Switch to Admin role to reset demo data';
-    }
-    if (readonlyNotice) readonlyNotice.hidden = isAdmin;
-    if (accessBadge) {
-      accessBadge.textContent = isAdmin ? 'Admin' : 'Read-Only';
-      accessBadge.className = `status-badge ${isAdmin ? 'badge-info' : 'badge-warn'}`;
-    }
-
-    const adminControlIds = [
-      'cfg-motorcycle-slots',
-      'cfg-motorcycle-base',
-      'cfg-motorcycle-extra',
-      'cfg-tricycle-slots',
-      'cfg-tricycle-base',
-      'cfg-tricycle-extra',
-      'cfg-car-slots',
-      'cfg-car-base',
-      'cfg-car-extra',
-      'config-save-btn',
-      'backup-export-btn',
-      'backup-restore-btn'
-    ];
-    for (const id of adminControlIds) {
-      const el = document.getElementById(id);
-      if (el) el.disabled = !isAdmin;
-    }
-  }
-
   function renderSidebarBadges() {
     const mOcc = engine.getZoneOccupancy(state, 'motorcycle');
     const tOcc = engine.getZoneOccupancy(state, 'tricycle');
@@ -308,9 +250,7 @@
     if (holdsBadge) holdsBadge.textContent = String(activeHoldsCount);
 
     const brandName = document.getElementById('brand-name');
-    const brandSubtitle = document.getElementById('brand-subtitle');
     if (brandName) brandName.textContent = state.config.barangayName;
-    if (brandSubtitle) brandSubtitle.textContent = 'Parking Desk';
   }
 
   function renderOverview() {
@@ -827,8 +767,6 @@
       return;
     }
 
-    const isAdmin = state.role === 'Admin';
-
     tbody.innerHTML = filtered
       .map((v) => {
         const zone = state.config.zones[v.vehicleType];
@@ -855,11 +793,7 @@
           actionButtons = `
             <div class="table-actions">
               <button type="button" class="btn btn-primary btn-sm" data-pay-violation-id="${escapeHtml(v.id)}">Pay &amp; Release</button>
-              ${
-                isAdmin
-                  ? `<button type="button" class="btn btn-outline btn-sm" data-waive-violation-id="${escapeHtml(v.id)}">Waive</button>`
-                  : ''
-              }
+              <button type="button" class="btn btn-outline btn-sm" data-waive-violation-id="${escapeHtml(v.id)}">Waive</button>
             </div>
           `;
         } else if (v.status === 'settled') {
@@ -1012,7 +946,6 @@
 
   function renderAll() {
     applyTheme();
-    renderRoleState();
     renderSidebarBadges();
     renderOverview();
     renderParkingView();
@@ -1020,14 +953,10 @@
   }
 
   function bindEvents() {
-    // Sidebar navigation
-    document.querySelectorAll('.nav-item[data-view]').forEach((btn) => {
+    // Top category navigation
+    document.querySelectorAll('.nav-tab[data-view]').forEach((btn) => {
       btn.addEventListener('click', () => switchView(btn.dataset.view));
     });
-
-    document.getElementById('mobile-menu-btn').addEventListener('click', openMobileDrawer);
-    document.getElementById('sidebar-close-btn').addEventListener('click', closeMobileDrawer);
-    document.getElementById('drawer-backdrop').addEventListener('click', closeMobileDrawer);
 
     // Quick CTA
     document.getElementById('quick-checkin-btn').addEventListener('click', () => {
@@ -1044,20 +973,8 @@
       announce(`Switched to ${state.theme} mode`);
     });
 
-    // Staff role switcher
-    document.getElementById('role-select').addEventListener('change', (e) => {
-      const val = e.target.value;
-      if (val === 'Admin' || val === 'Gate Attendant') {
-        state.role = val;
-        saveState();
-        renderAll();
-        announce(`Active role switched to ${val}`);
-      }
-    });
-
-    // Reset Demo Data (Admin only, inline confirmation)
+    // Reset Demo Data (inline confirmation)
     document.getElementById('reset-demo-btn').addEventListener('click', () => {
-      if (state.role !== 'Admin') return;
       openConfirmModal(
         'Reset Demo Data?',
         'This replaces all current parked vehicles, receipts, violations, and custom rates with fresh sample barangay records.',
@@ -1100,10 +1017,9 @@
       announce('Downloaded violations log CSV.');
     });
 
-    // Admin Lot & Tariff settings save
+    // Lot & Tariff settings save
     document.getElementById('config-form').addEventListener('submit', (e) => {
       e.preventDefault();
-      if (state.role !== 'Admin') return;
       showErrorSummary('config-error-summary', []);
       showInlineFeedback('config-feedback', '', false);
 
@@ -1129,9 +1045,8 @@
       announce('Lot capacities and tariffs updated.');
     });
 
-    // Admin JSON Backup Export & Restore
+    // JSON Backup Export & Restore
     document.getElementById('backup-export-btn').addEventListener('click', () => {
-      if (state.role !== 'Admin') return;
       const key = engine.getDateKey(new Date());
       triggerDownload(`barangay-parking-backup-${key}.json`, JSON.stringify(state, null, 2), 'application/json');
       showInlineFeedback('backup-feedback', `Exported JSON backup for ${key}.`, false);
@@ -1140,7 +1055,6 @@
 
     const backupFileInput = document.getElementById('backup-file-input');
     document.getElementById('backup-restore-btn').addEventListener('click', () => {
-      if (state.role !== 'Admin') return;
       backupFileInput.value = '';
       backupFileInput.click();
     });
@@ -1461,7 +1375,7 @@
       }
 
       const waiveBtn = e.target.closest('button[data-waive-violation-id]');
-      if (waiveBtn && state.role === 'Admin') {
+      if (waiveBtn) {
         openWaiveModal(waiveBtn.dataset.waiveViolationId);
         return;
       }
@@ -1501,7 +1415,7 @@
     document.getElementById('waive-cancel-btn').addEventListener('click', closeAllModals);
     document.getElementById('waive-form').addEventListener('submit', (e) => {
       e.preventDefault();
-      if (state.role !== 'Admin' || !ui.waiveTargetId) return;
+      if (!ui.waiveTargetId) return;
       const reason = document.getElementById('waive-reason').value;
       const res = engine.waiveViolation(state, ui.waiveTargetId, reason, new Date());
       if (!res.ok) {
@@ -1538,7 +1452,6 @@
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         closeAllModals();
-        closeMobileDrawer();
       }
     });
   }

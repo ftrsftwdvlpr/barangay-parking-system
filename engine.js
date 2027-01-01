@@ -18,7 +18,7 @@
   const VEHICLE_TYPES = ['motorcycle', 'tricycle', 'car'];
   const VALID_ROLES = ['Admin', 'Gate Attendant'];
   const VALID_THEMES = ['dark', 'light'];
-  const VALID_VIEWS = ['overview', 'parking', 'violations'];
+  const VALID_VIEWS = ['overview', 'parking', 'violations', 'settings'];
 
   const DEFAULT_ZONES = {
     motorcycle: {
