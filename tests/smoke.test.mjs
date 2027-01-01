@@ -131,6 +131,13 @@ test('dark-mode only: no light mode toggle exists and vehicle model/color inputs
   assert.ok(html.includes('id="vio-model"') && html.includes('id="vio-color"'));
 });
 
+test('flat solid 3-color styling: zero CSS gradients or faded tint variables', () => {
+  const css = readProjectFile('styles.css');
+  assert.equal(css.includes('gradient('), false, 'No gradients allowed in styles.css');
+  assert.equal(css.includes('--blue-tint'), false, 'No translucent tint variables allowed');
+  assert.equal(css.includes('--red-tint'), false, 'No translucent tint variables allowed');
+});
+
 test('engine.js and app.js pass Node syntax checks', () => {
   for (const script of ['engine.js', 'app.js']) {
     execFileSync(process.execPath, ['--check', path.join(ROOT, script)], { stdio: 'pipe' });
